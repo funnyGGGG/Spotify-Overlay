@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="Spotify Overlay by funny.games" width="720">
+</p>
+
 # Spotify Overlay
 
 [English](README.md) | [Deutsch](README.de.md)
@@ -82,3 +86,23 @@ Derselbe Link steht in der App unter *Einstellungen -> Hilfe & Kontakt*.
 
 ## Virenwarnung
 Der Installer ist nicht digital signiert. Deshalb melden manche Virenscanner und Windows SmartScreen ihn fälschlich als Bedrohung (Fehlalarm), wie bei vielen kleinen kostenlosen Programmen. Der Code ist offen, du kannst ihn lesen und mit `build.bat` selbst bauen. Zu jedem Release gehört außerdem `SHA256.txt`, damit du prüfen kannst, dass die Datei nicht verändert wurde. Wird sie gemeldet, kannst du sie beim Hersteller oder bei Microsoft als Fehlalarm melden (https://www.microsoft.com/wdsi/filesubmission).
+
+
+---
+
+## Screenshots und Video
+
+<!--
+Eigene Bilder hier einfügen (sie sind noch nicht Teil des Projekts):
+1. Dateien in den Ordner docs/images legen, zum Beispiel docs/images/overlay.png
+2. Diese Kommentar-Zeichen entfernen und schreiben:
+   ![Overlay](docs/images/overlay.png)
+Video: Diese README auf GitHub öffnen, auf den Stift (Edit) klicken, die .mp4 in das Textfeld ziehen.
+GitHub lädt sie hoch und fügt einen Link ein. Änderung speichern, dann läuft das Video direkt hier.
+Oder ein YouTube-Video mit Bild verlinken:
+   [![Video](docs/images/video-thumbnail.png)](https://youtu.be/DEIN-VIDEO)
+-->
+
+## Hinweis
+
+Spotify Overlay ist ein inoffizielles Fan-Projekt. Es steht in keiner Verbindung zu Spotify und wird nicht von Spotify unterstützt oder gesponsert. Spotify ist eine Marke von Spotify AB. Die App liest nur, was Spotify auf deinem PC ohnehin anzeigt. Sie ist kostenlos, Spenden sind komplett freiwillig.

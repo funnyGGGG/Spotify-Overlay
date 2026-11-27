@@ -1,5 +1,25 @@
 # Changelog / Änderungen
 
+## 2.2
+- **EN:** No extra stream window anymore. The overlay, the lyrics window and the settings now show up as normal windows in Discord and OBS.
+- **DE:** Kein extra Übertragungs-Fenster mehr. Overlay, Songtext-Fenster und Einstellungen erscheinen jetzt als normale Fenster in Discord und OBS.
+- **EN:** The OBS page can show lyrics (?lyrics=1 or /lyrics) and uses the same opacity as the app.
+- **DE:** Die OBS-Seite kann den Songtext zeigen (?lyrics=1 oder /lyrics) und hat dieselbe Deckkraft wie die App.
+- **EN:** Stream safe mode: songs from your list are hidden in the stream and can be skipped automatically.
+- **DE:** Stream-sicher-Modus: Songs von deiner Liste werden im Stream ausgeblendet und können automatisch übersprungen werden.
+- **EN:** New "What's new" page in the settings with every version. After an update the settings open right there.
+- **DE:** Neue Seite "Was ist neu" in den Einstellungen mit allen Versionen. Nach einem Update öffnen sich die Einstellungen direkt dort.
+- **EN:** A new update is shown in the settings with its news and an install button instead of a window.
+- **DE:** Ein neues Update erscheint mit seinen Neuerungen und einem Installieren-Knopf direkt in den Einstellungen, statt in einem Fenster.
+- **EN:** Menu to switch versions and share your settings and game profiles as a code.
+- **DE:** Menü zum Wechseln der Version und Einstellungen samt Spiel-Profilen als Code teilen.
+- **EN:** The donation option is shown in the update, the installer and the "What's new" page.
+- **DE:** Die Spenden-Möglichkeit steht im Update, im Installer und auf der Seite "Was ist neu".
+- **EN:** The installer and the app now say that this is an unofficial fan project, not affiliated with Spotify.
+- **DE:** Der Installer und die App sagen jetzt, dass das ein inoffizielles Fan-Projekt ist und nicht mit Spotify verbunden.
+- **EN:** When the song changes, the old cover disappears right away and the new cover is shown as soon as it is ready.
+- **DE:** Beim Songwechsel verschwindet das alte Cover sofort, und das neue Cover erscheint, sobald es da ist.
+
 ## 2.1
 - **EN:** More cover databases (iTunes, Deezer, MusicBrainz, TheAudioDB), so almost every song has a picture. The Spotify Overlay logo is only shown when no song is playing.
 - **DE:** Mehr Cover-Datenbanken (iTunes, Deezer, MusicBrainz, TheAudioDB), damit fast jeder Song ein Bild hat. Das Spotify-Overlay-Logo wird nur gezeigt, wenn kein Song läuft.
