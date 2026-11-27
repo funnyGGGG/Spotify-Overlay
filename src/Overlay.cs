@@ -158,12 +158,18 @@ class Overlay : Form
     bool ppQueued = false;
     volatile bool apiOk = false;        // Lautstaerke kommt ueber die Spotify-Schnittstelle (genau wie der Regler in Spotify)
     DateTime apiNext = DateTime.MinValue;
-    ShareForm share;
     bool profileSetClick = false;       // Durchklickbar wurde von einem Profil eingeschaltet
     bool internalClick = false;
     int coverGen = 0;
     int streamTick = 0;
     bool wasIdle = true;                // gerade kein Song: dann zeigt das Overlay das Logo
+    string prevSig = "";                // Kennung des letzten Spotify-Covers (um ein noch altes Bild zu erkennen)
+    bool blocked = false;               // Stream-sicher: der Song steht auf der Liste
+    string skippedKey = "";
+    string feedKey = "";                // Songtext fuer die OBS-Seite
+    List<LyricLine> feedLines = null;
+    bool feedSynced = false;
+    int feedGen = 0;
     bool shuffleOn = false;             // Zufall an
     int repeatMode = 0;                 // 0 aus, 1 Playlist, 2 Titel
     DateTime modeHold = DateTime.MinValue;
@@ -317,6 +323,31 @@ class Overlay : Form
         return bmp;
     }
 
+    // Kleine Kennung eines Bildes (8x8 Farbfelder): gleiches Bild = gleiche Kennung
+    static string Sig(Image im)
+    {
+        try
+        {
+            using (Bitmap b = new Bitmap(8, 8))
+            {
+                using (Graphics g = Graphics.FromImage(b))
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                    g.DrawImage(im, new Rectangle(0, 0, 8, 8));
+                }
+                StringBuilder sb = new StringBuilder();
+                for (int y = 0; y < 8; y++)
+                    for (int x = 0; x < 8; x++)
+                    {
+                        Color c = b.GetPixel(x, y);
+                        sb.Append((c.R / 16).ToString("x")).Append((c.G / 16).ToString("x")).Append((c.B / 16).ToString("x"));
+                    }
+                return sb.ToString();
+            }
+        }
+        catch { return ""; }
+    }
+
     // Platzhalter fuer einen Song, zu dem es nirgends ein Bild gibt (das Logo ist nur fuer "kein Song")
     static Image Placeholder()
     {
@@ -405,18 +436,25 @@ class Overlay : Form
     void LoadCover()
     {
         int gen = Interlocked.Increment(ref coverGen);
-        Thread.Sleep(1200);
+        Thread.Sleep(250);
         SyncTimeline();
         Image img = null;
         string mt = "", ma = "";
-        // Das Bild ist nicht immer sofort da: bis zu 6 Mal nachfragen
-        for (int attempt = 0; attempt < 6 && img == null; attempt++)
+        // Das Bild ist nicht immer sofort da, und Spotify liefert kurz noch das Bild vom vorherigen Song:
+        // dann kurz warten und neu fragen (bis zu 12 Mal)
+        for (int attempt = 0; attempt < 12 && img == null; attempt++)
         {
             try { Media.GetMeta(out mt, out ma, out img); } catch { }
-            if (img == null) Thread.Sleep(900);
+            if (img != null && attempt < 5 && prevSig.Length > 0 && Sig(img) == prevSig)
+            {
+                img.Dispose();
+                img = null;
+            }
+            if (img == null) Thread.Sleep(450);
             if (gen != coverGen) return;
         }
         if (gen != coverGen) return;
+        string newSig = img != null ? Sig(img) : "";
         bool ad = isAd;
         if (img == null && !ad)
         {
@@ -438,6 +476,7 @@ class Overlay : Form
             BeginInvoke(new Action(delegate
             {
                 if (wasIdle && !ad) return;   // inzwischen laeuft kein Song mehr
+                if (newSig.Length > 0) prevSig = newSig;
                 cover = rounded;
                 RebuildCover();
                 Streamer.SetCover(cover);
@@ -592,6 +631,107 @@ class Overlay : Form
     {
         DiscordRpc.Status = "reconnecting ...";
         rpc.Reconnect();
+    }
+
+    // ---------- Fenster fuer Discord und OBS sichtbar machen ----------
+    // Ohne das Werkzeugfenster-Merkmal listen Discord und OBS Overlay und Songtext als normale Fenster.
+    static void SetToolStyle(IntPtr h, bool tool)
+    {
+        int ex = GetWindowLong(h, -20);
+        int want = tool ? (ex | 0x80) : (ex & ~0x80);
+        if (want == ex) return;
+        SetWindowLong(h, -20, want);
+        SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020);
+    }
+
+    void ApplyCapturable()
+    {
+        try
+        {
+            if (IsHandleCreated) SetToolStyle(Handle, !Config.Capturable);
+            if (lyrics != null && !lyrics.IsDisposed && lyrics.IsHandleCreated) SetToolStyle(lyrics.Handle, !Config.Capturable);
+        }
+        catch { }
+    }
+
+    // ---------- Stream-sicher ----------
+    static bool OnBlockList(string artist, string title)
+    {
+        string a = (artist ?? "").ToLower(), t = (title ?? "").ToLower();
+        foreach (string raw in (Config.BlockList ?? "").Split('\n'))
+        {
+            string w = raw.Trim().ToLower();
+            if (w.Length > 1 && (a.Contains(w) || t.Contains(w))) return true;
+        }
+        return false;
+    }
+
+    // Bild des Overlays fuer die OBS-Seite: das echte Overlay, bei Stream-sicher eine Hinweiskarte
+    void PushOverlayImage()
+    {
+        Bitmap sn;
+        if (blocked)
+        {
+            sn = new Bitmap(Math.Max(1, Width), Math.Max(1, Height));
+            using (Graphics g = Graphics.FromImage(sn))
+            {
+                g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+                g.Clear(BG);
+                using (Font f = new Font("Segoe UI", 15f * scale, FontStyle.Bold, GraphicsUnit.Pixel))
+                using (SolidBrush b = new SolidBrush(Color.FromArgb(165, 165, 165)))
+                using (StringFormat mid = new StringFormat())
+                {
+                    mid.Alignment = StringAlignment.Center;
+                    mid.LineAlignment = StringAlignment.Center;
+                    g.DrawString(Lang.T("safe_hidden"), f, b, new RectangleF(0, 0, sn.Width, sn.Height), mid);
+                }
+            }
+        }
+        else
+        {
+            sn = Snapshot(0, 0);
+            if (sn == null) return;
+            if (Config.BgOff && !pp) sn.MakeTransparent(KEY);
+        }
+        Streamer.SetOpacity(Config.Opacity / 100.0);
+        Streamer.SetOverlay(sn);
+    }
+
+    // Songtext fuer die OBS-Seite: wird unabhaengig vom Songtext-Fenster geladen
+    void FeedLyrics()
+    {
+        if (blocked || !hasSong || isAd) { Streamer.SetLyrics("", "", ""); return; }
+        string k = trackArtist + "|" + trackTitle;
+        if (k != feedKey)
+        {
+            feedKey = k;
+            feedLines = null;
+            feedSynced = false;
+            int gen = ++feedGen;
+            string fa = trackArtist, ft = trackTitle;
+            double fd = DurSec;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                List<LyricLine> ls = null;
+                bool sy = false, ins = false;
+                try { LyricsClient.Fetch(fa, ft, fd, out ls, out sy, out ins); }
+                catch { ls = null; sy = false; }
+                if (gen != feedGen) return;
+                feedLines = ls;
+                feedSynced = sy;
+            });
+            Streamer.SetLyrics("", "", "");
+            return;
+        }
+        List<LyricLine> l = feedLines;
+        if (l == null || !feedSynced || l.Count == 0) { Streamer.SetLyrics("", "", ""); return; }
+        double pos = PosSec;
+        int c = -1;
+        for (int i = 0; i < l.Count; i++)
+        {
+            if (l[i].Time <= pos + 0.15) c = i; else break;
+        }
+        Streamer.SetLyrics(c > 0 ? l[c - 1].Text : "", c >= 0 ? l[c].Text : "", c + 1 < l.Count ? l[c + 1].Text : "");
     }
 
     // ---------- Mini-Wellen ----------
@@ -832,7 +972,7 @@ class Overlay : Form
             if (Config.StreamWeb && Streamer.WebRunning && ++streamTick >= 2)
             {
                 streamTick = 0;
-                Streamer.SetOverlay(Snapshot(0, 0));
+                PushOverlayImage();
             }
         };
         marqTimer.Start();
@@ -846,7 +986,6 @@ class Overlay : Form
         ContextMenuStrip m = new ContextMenuStrip();
         m.Items.Add(Lang.T("tray_toggle"), null, delegate { TaskbarClick(); });
         m.Items.Add(Lang.T("tray_lyrics"), null, delegate { ToggleLyrics(); });
-        m.Items.Add(Lang.T("tray_share"), null, delegate { ToggleShare(); });
         ToolStripMenuItem ct = new ToolStripMenuItem(Lang.T("tray_click"));
         ct.Checked = clickThrough;
         ct.Click += delegate { SetClickThrough(!clickThrough); };
@@ -880,6 +1019,7 @@ class Overlay : Form
             lyrics = new LyricsForm(this);
             lyrics.Show();
             ApplyLyricsClickThrough();
+            ApplyCapturable();
         }
         Invalidate();
     }
@@ -923,20 +1063,25 @@ class Overlay : Form
         w.Show();
     }
 
-    // Nach einem Update: kurze Tour mit dem, was neu ist
+    // Nach einem Update: die Einstellungen oeffnen, direkt auf der Seite "Was ist neu"
     public void ShowWhatsNew()
     {
-        WelcomeForm w = new WelcomeForm(true);
-        w.Show();
+        OpenSettings();
+        if (settings != null && !settings.IsDisposed) settings.ShowNews();
     }
 
-    // Eigenes Fenster mit einer Live-Kopie des Overlays: in Discord oder OBS als normales Fenster waehlbar
-    public void ToggleShare()
+    UpdateInfo pendingUpdate = null;
+    public UpdateInfo PendingUpdate { get { return pendingUpdate; } }
+
+    // Das gefundene Update jetzt herunterladen und installieren
+    public void InstallPending()
     {
-        if (share != null && !share.IsDisposed) { share.Close(); share = null; return; }
-        share = new ShareForm(this);
-        share.Show();
+        if (pendingUpdate == null) return;
+        if (updateWin != null && !updateWin.IsDisposed) { updateWin.Activate(); return; }
+        updateWin = new UpdateForm(this, pendingUpdate, true);
+        updateWin.Show();
     }
+
 
     public void ResetPosition()
     {
@@ -977,6 +1122,7 @@ class Overlay : Form
         BuildMenu();
         ApplyScale(scale);
         if (!Config.Follow) followHidden = false;
+        ApplyCapturable();
         if (Config.Popup) ShowPopup();
         else { hideTimer.Stop(); if (!Visible) Visible = true; }
         rpc.Reset();
@@ -1017,14 +1163,33 @@ class Overlay : Form
                     say(Lang.T("upd_avail", info.Ver));
                     BeginInvoke(new Action(delegate
                     {
-                        if (updateWin != null && !updateWin.IsDisposed) return;
-                        updateWin = new UpdateForm(this, info, Config.AutoUpdate);
-                        updateWin.Show();
+                        pendingUpdate = info;
+                        if (Config.AutoUpdate)
+                        {
+                            // automatisch installieren: das Fenster zeigt den Fortschritt
+                            if (updateWin != null && !updateWin.IsDisposed) return;
+                            updateWin = new UpdateForm(this, info, true);
+                            updateWin.Show();
+                            return;
+                        }
+                        // sonst steht alles Neue direkt in den Einstellungen (Seite "Was ist neu")
+                        if (manual)
+                        {
+                            OpenSettings();
+                            if (settings != null && !settings.IsDisposed) settings.ShowNews();
+                        }
+                        else Balloon(Lang.T("upd_balloon", info.Ver));
                     }));
                 }
                 else say(Lang.T("upd_none"));
             }
-            catch { say(Lang.T("upd_fail")); }
+            catch (Exception ex)
+            {
+                // mit Grund, damit man sieht, woran es liegt (zum Beispiel "403" = GitHub hat die Anfragen begrenzt)
+                string why = ex.Message ?? "";
+                if (why.Length > 110) why = why.Substring(0, 110);
+                say(Lang.T("upd_fail") + " (" + why + ")");
+            }
         });
         t.IsBackground = true;
         t.Start();
@@ -1833,6 +1998,13 @@ class Overlay : Form
             if (Config.Toast && !Config.Popup && !isAd) { toastPending = true; toastAt = DateTime.Now.AddMilliseconds(1200); }
             marqStart = DateTime.Now;
             if (host != null) host.RefreshThumb();
+            if (!isAd)
+            {
+                // das alte Cover sofort wegnehmen, das neue kommt, sobald es da ist
+                cover = Round(Placeholder(), 112);
+                RebuildCover();
+                Streamer.SetCover(cover);
+            }
             Thread t2 = new Thread(LoadCover);
             t2.IsBackground = true;
             t2.Start();
@@ -1853,6 +2025,10 @@ class Overlay : Form
             }
             else
             {
+                cover = Round(Placeholder(), 112);
+                RebuildCover();
+                Streamer.SetCover(cover);
+                changed = true;
                 Thread tc = new Thread(LoadCover);
                 tc.IsBackground = true;
                 tc.Start();
@@ -1862,7 +2038,18 @@ class Overlay : Form
         if (changed) Invalidate();
 
         rpc.Update(Config.Discord, DiscordRpc.DefaultId, trackTitle, trackArtist, playing && !isAd, posSec, durSec, running && hasSong && !isAd, Config.DiscordCover);
-        Streamer.Update(trackTitle, trackArtist, playing, running && hasSong && !isAd, posSec, durSec);
+        blocked = Config.StreamSafe && hasSong && !isAd && OnBlockList(trackArtist, trackTitle);
+        if (blocked && Config.BlockSkip && playing)
+        {
+            string sk = trackArtist + "|" + trackTitle;
+            if (skippedKey != sk)
+            {
+                skippedKey = sk;
+                ThreadPool.QueueUserWorkItem(delegate { Media.Command("next"); });
+            }
+        }
+        Streamer.Update(blocked ? "" : trackTitle, blocked ? "" : trackArtist, playing, running && hasSong && !isAd && !blocked, posSec, durSec);
+        if (Config.StreamWeb && Streamer.WebRunning) FeedLyrics();
         if (Config.ShufRep && DateTime.Now >= modeHold)
         {
             int modeS, modeR;
@@ -1888,57 +2075,5 @@ class Overlay : Form
             Application.EnableVisualStyles();
             Application.Run(new Overlay());
         }
-    }
-}
-
-// Eigenes Fenster mit einer Live-Kopie des Overlays: In Discord oder OBS als normales Fenster auswaehlbar
-class ShareForm : Form
-{
-    Overlay ov;
-    PictureBox pic;
-    System.Windows.Forms.Timer timer;
-
-    public ShareForm(Overlay o)
-    {
-        ov = o;
-        Text = "Spotify Overlay (Übertragung / Stream)";
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(16, 16, 16);
-        ClientSize = new Size(Math.Max(300, o.Width + 20), Math.Max(100, o.Height + 20));
-        MinimumSize = new Size(220, 120);
-        pic = new PictureBox();
-        pic.Dock = DockStyle.Fill;
-        pic.SizeMode = PictureBoxSizeMode.Zoom;
-        pic.BackColor = BackColor;
-        Controls.Add(pic);
-        try { Icon = o.Icon; }
-        catch { }
-        timer = new System.Windows.Forms.Timer();
-        timer.Interval = 100;
-        timer.Tick += delegate { Grab(); };
-        timer.Start();
-        Grab();
-    }
-
-    void Grab()
-    {
-        try
-        {
-            Bitmap b = ov.Snapshot(0, 0);
-            Image old = pic.Image;
-            pic.Image = b;
-            if (old != null) old.Dispose();
-        }
-        catch { }
-    }
-
-    protected override void OnFormClosed(FormClosedEventArgs e)
-    {
-        timer.Stop();
-        timer.Dispose();
-        Image old = pic.Image;
-        pic.Image = null;
-        if (old != null) old.Dispose();
-        base.OnFormClosed(e);
     }
 }

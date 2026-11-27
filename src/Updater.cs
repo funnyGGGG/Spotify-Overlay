@@ -67,7 +67,8 @@ static class Updater
         {
             HttpWebResponse hr = ex.Response as HttpWebResponse;
             if (hr != null && hr.StatusCode == HttpStatusCode.NotFound) return true;   // noch kein Release: nichts zu aktualisieren
-            throw;
+            // Die GitHub-Schnittstelle ist gesperrt oder nicht erreichbar (zum Beispiel Limit erreicht): ueber die normale Webseite pruefen
+            return LatestViaWeb(out info);
         }
 
         object rel = Json.Parse(json);
@@ -91,6 +92,38 @@ static class Updater
         info.Ver = ver;
         info.Url = url;
         info.Notes = Json.Str(rel, "body");
+        return true;
+    }
+
+    // Ohne Schnittstelle: github.com/<repo>/releases/latest leitet auf das neueste Release weiter, daraus lesen wir die Version.
+    // Die Setup.exe liegt immer unter demselben Namen im Release.
+    static bool LatestViaWeb(out UpdateInfo info)
+    {
+        info = null;
+        HttpWebRequest rq = (HttpWebRequest)WebRequest.Create("https://github.com/" + Repo + "/releases/latest");
+        rq.UserAgent = "SpotifyOverlay";
+        rq.Timeout = 8000;
+        rq.AllowAutoRedirect = false;
+        string loc;
+        using (HttpWebResponse rs = (HttpWebResponse)rq.GetResponse()) loc = rs.Headers["Location"];
+        if (string.IsNullOrEmpty(loc)) return true;   // noch kein Release
+        string rawTag = loc.Substring(loc.LastIndexOf('/') + 1);
+        Version ver;
+        if (!Version.TryParse(rawTag.TrimStart('v', 'V'), out ver)) return true;
+        string url = "https://github.com/" + Repo + "/releases/download/" + rawTag + "/SpotifyOverlay_Setup.exe";
+        HttpWebRequest hq = (HttpWebRequest)WebRequest.Create(url);
+        hq.Method = "HEAD";
+        hq.UserAgent = "SpotifyOverlay";
+        hq.Timeout = 8000;
+        try
+        {
+            using (WebResponse hs = hq.GetResponse()) { }
+        }
+        catch (WebException) { return true; }   // zu diesem Release gibt es keine Setup.exe: nichts anbieten
+        info = new UpdateInfo();
+        info.Ver = ver;
+        info.Url = url;
+        info.Notes = "";
         return true;
     }
 

@@ -62,11 +62,7 @@ class UpdateForm : Form
         tNotes.BorderStyle = BorderStyle.None;
         string notesText = string.IsNullOrEmpty(info.Notes) ? "" : Lang.T("upd_notes") + ":\r\n" + info.Notes.Replace("\n", "\r\n");
         if (Contact.HasDonate)
-        {
-            string dl = "";
-            foreach (System.Collections.Generic.KeyValuePair<string, string> dn in Contact.DonateLinks()) dl += "\r\n" + dn.Key + ": " + dn.Value;
-            notesText += (notesText.Length > 0 ? "\r\n\r\n" : "") + Lang.T("donate_update") + dl;
-        }
+            notesText += (notesText.Length > 0 ? "\r\n\r\n" : "") + Lang.T("donate_update");
         tNotes.Text = notesText;
         Controls.Add(tNotes);
 
@@ -90,6 +86,15 @@ class UpdateForm : Form
         bNow.Location = new Point(318, 274);
         bNow.Click += delegate { Start(); };
         Controls.Add(bNow);
+
+        if (Contact.HasDonate)
+        {
+            FlatBtn bDonate = new FlatBtn(Lang.T("set_donate"), Color.FromArgb(40, 40, 40), Color.FromArgb(29, 185, 84));
+            bDonate.Location = new Point(22, 274);
+            bDonate.Size = new Size(140, 34);
+            bDonate.Click += delegate { using (DonateForm f = new DonateForm(Contact.DonateLinks())) f.ShowDialog(this); };
+            Controls.Add(bDonate);
+        }
 
         if (startNow) Shown += delegate { Start(); };
     }

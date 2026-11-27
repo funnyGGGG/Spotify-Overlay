@@ -110,6 +110,7 @@ class WelcomeForm : Form
             g.DrawString(Lang.T(pre + n + "_t"), f3, white, new RectangleF(236, 60, 380, 80));
             string tx = Lang.T(pre + n + "_x");
             if (!whatsNew && page == Pages - 1 && Contact.HasDonate) tx += "\n\n" + Lang.T("donate_tour");
+            if (!whatsNew && page == 0) tx += "\n\n" + Lang.T("disclaimer_short");
             g.DrawString(tx, f4, grey, new RectangleF(236, 150, 380, 140));
 
             for (int i = 0; i < Pages; i++)

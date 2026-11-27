@@ -122,6 +122,7 @@ class LyricsForm : Form
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
+        Text = "Spotify Overlay - Songtext / Lyrics";
         TopMost = true;
         BackColor = BG;
         StartPosition = FormStartPosition.Manual;
@@ -167,7 +168,7 @@ class LyricsForm : Form
         get
         {
             CreateParams cp = base.CreateParams;
-            cp.ExStyle |= 0x08000000 | 0x80;   // kein Fokus, nicht in Alt+Tab
+            cp.ExStyle |= Config.Capturable ? 0x08000000 : (0x08000000 | 0x80);   // kein Fokus (und nicht in Alt+Tab, ausser wenn fuer Discord und OBS teilbar)
             return cp;
         }
     }

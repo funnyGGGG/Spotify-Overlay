@@ -21,6 +21,8 @@ static class Streamer
     static double pos = 0, dur = 0;
     static byte[] coverPng = null;
     static byte[] overlayPng = null;
+    static double opacity = 1.0;
+    static string lyPrev = "", lyCur = "", lyNext = "";
     static int coverVer = 0;
     static string lastText = null;
     static TcpListener listener = null;
@@ -96,6 +98,18 @@ static class Streamer
             }
         }
         catch { }
+    }
+
+    // Deckkraft wie in der App (damit die OBS-Seite genauso durchsichtig ist)
+    public static void SetOpacity(double v)
+    {
+        lock (gate) { opacity = v < 0.2 ? 0.2 : (v > 1.0 ? 1.0 : v); }
+    }
+
+    // Songtext fuer OBS: vorherige, aktuelle und naechste Zeile
+    public static void SetLyrics(string prev, string cur, string next)
+    {
+        lock (gate) { lyPrev = prev ?? ""; lyCur = cur ?? ""; lyNext = next ?? ""; }
     }
 
     public static void Stop()
@@ -217,11 +231,11 @@ static class Streamer
 
     static string StateJson()
     {
-        string t, a;
+        string t, a, lp, lc, ln;
         bool pl, act;
-        double p, d;
+        double p, d, op;
         int cv;
-        lock (gate) { t = title; a = artist; pl = playing; act = active; p = pos; d = dur; cv = coverVer; }
+        lock (gate) { t = title; a = artist; pl = playing; act = active; p = pos; d = dur; cv = coverVer; op = opacity; lp = lyPrev; lc = lyCur; ln = lyNext; }
         CultureInfo ci = CultureInfo.InvariantCulture;
         return "{\"active\":" + (act ? "true" : "false") +
                ",\"playing\":" + (pl ? "true" : "false") +
@@ -229,26 +243,41 @@ static class Streamer
                ",\"artist\":\"" + Esc(a) + "\"" +
                ",\"pos\":" + p.ToString("0.0", ci) +
                ",\"dur\":" + d.ToString("0.0", ci) +
+               ",\"opacity\":" + op.ToString("0.00", ci) +
+               ",\"lp\":\"" + Esc(lp) + "\"" +
+               ",\"lc\":\"" + Esc(lc) + "\"" +
+               ",\"ln\":\"" + Esc(ln) + "\"" +
                ",\"cover\":" + cv + "}";
     }
 
     // Die Webseite fuer die OBS-Browserquelle. Parameter: ?scale=1.5 (Groesse), &bar=0 (ohne Fortschrittsbalken)
+    // OBS-Seite: das echte Overlay als Bild (1:1 wie in der App), mit gleicher Deckkraft.
+    // /?lyrics=1 zeigt zusaetzlich den Songtext, /lyrics nur den Songtext. ?scale=1.5 macht alles groesser.
     const string Page = @"<!doctype html><html><head><meta charset='utf-8'><title>Spotify Overlay by funny.games</title>
 <style>
 html,body{margin:0;background:transparent;font-family:'Segoe UI',Arial,sans-serif;overflow:hidden}
 #w{display:inline-block}
 #o{display:block;border-radius:3.2% / 14%}
 #f{text-align:center;font-size:11px;color:#8a8a8a;margin-top:6px;letter-spacing:.2px}
+#l{margin-top:12px;text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 6px #000,0 0 3px #000}
+#lc{font-size:26px;min-height:32px}
+#lp,#ln{font-size:16px;color:#c8c8c8;font-weight:600;min-height:20px}
 </style></head><body>
-<div id='w'><img id='o'><div id='f'>Spotify Overlay by funny.games</div></div>
+<div id='w'><img id='o'><div id='f'>Spotify Overlay by funny.games</div><div id='l'><div id='lp'></div><div id='lc'></div><div id='ln'></div></div></div>
 <script>
-var q=location.search,busy=false;
+var q=location.search,busy=false,only=location.pathname=='/lyrics';
+function $(x){return document.getElementById(x)}
 function g(k,d){var m=new RegExp('[?&]'+k+'=([^&]*)').exec(q);return m?decodeURIComponent(m[1]):d}
-var z=parseFloat(g('scale','1'));if(z>0&&z!=1)document.getElementById('w').style.zoom=z;
-function tick(){if(busy)return;busy=true;var n=new Image();
-n.onload=function(){document.getElementById('o').src=n.src;busy=false};
+var z=parseFloat(g('scale','1'));if(z>0&&z!=1)$('w').style.zoom=z;
+if(!(only||g('lyrics','0')=='1'))$('l').style.display='none';
+if(only){$('o').style.display='none';$('f').style.display='none'}
+function tick(){if(busy||only)return;busy=true;var n=new Image();
+n.onload=function(){$('o').src=n.src;busy=false};
 n.onerror=function(){busy=false};
 n.src='/overlay.png?'+Date.now()}
-setInterval(tick,150);tick();
+function st(){var x=new XMLHttpRequest();x.open('GET','/state?'+Date.now());x.onload=function(){try{
+var s=JSON.parse(x.responseText);$('o').style.opacity=s.opacity;$('l').style.opacity=s.opacity;
+$('lp').textContent=s.lp;$('lc').textContent=s.lc;$('ln').textContent=s.ln}catch(e){}};x.send()}
+setInterval(tick,150);setInterval(st,300);tick();st();
 </script></body></html>";
 }

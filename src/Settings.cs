@@ -17,7 +17,7 @@ class SettingsForm : Form
     static readonly Color CARD = Color.FromArgb(32, 32, 32);
     static readonly Color DIM = Color.FromArgb(160, 160, 160);
     static readonly Color GREEN = Color.FromArgb(29, 185, 84);
-    static readonly string[] NavKeys = { "tab_general", "tab_controls", "tab_connections", "tab_streamer", "tab_profiles", "tab_design", "tab_updates", "tab_help" };
+    static readonly string[] NavKeys = { "tab_general", "tab_controls", "tab_connections", "tab_streamer", "tab_safe", "tab_profiles", "tab_design", "tab_updates", "tab_news", "tab_help" };
     static readonly string[] HkText = { "hk_volup", "hk_voldown", "hk_next", "hk_prev", "hk_play", "hk_toggle", "hk_click", "hk_lyrics" };
     const int HK = 8;
 
@@ -33,7 +33,13 @@ class SettingsForm : Form
     List<Point> movedL = new List<Point>();
     List<Control> searchTemp = new List<Control>();
     FlatBtn bReset;
-    const int TABS = 8;
+    Label hSafe, lSafeInfo, gSafe, lBlock, lSafeHint, hNews, lPend, lNewsVer, lNewsDisc;
+    Toggle tSafe, tSkip;
+    TextBox tBlock;
+    ComboBox cbNews;
+    RichTextBox rtbNews;
+    FlatBtn bPend, bNewsDonate;
+    const int TABS = 10;
     NavItem[] nav = new NavItem[TABS];
     Panel[] pages = new Panel[TABS];
     Label lSideVer, lSaved;
@@ -43,8 +49,9 @@ class SettingsForm : Form
     // Stand beim Oeffnen (zum Zuruecksetzen)
     string snapLang, snapSpId;
     int snapOpacity, snapScale;
-    bool snapPopup, snapVolume, snapDiscord, snapCover, snapUpdate, snapFollow, snapStrFile, snapStrWeb, snapDodge, snapWaves, snapBgOff, snapToast, snapCap, snapPP, snapShuf;
+    bool snapPopup, snapVolume, snapDiscord, snapCover, snapUpdate, snapFollow, snapStrFile, snapStrWeb, snapDodge, snapWaves, snapBgOff, snapToast, snapCap, snapPP, snapShuf, snapSafe, snapSkip;
     int snapBgA;
+    string snapBlock;
     string snapStrFmt, snapProfiles;
     int snapVolStep;
     string[] snapHk = new string[HK];
@@ -63,7 +70,7 @@ class SettingsForm : Form
     // Verbindungen
     Label hConn, gDiscord, lStatus, gSpotify, lSpId, lSpHint, lDcHelp, gCap, lCapHint;
     Toggle tCap;
-    FlatBtn bShare, bVolTest;
+    FlatBtn bVolTest;
     Label lVolTest;
     FlatBtn bDcRetry;
     Toggle tDiscord, tCover;
@@ -88,10 +95,8 @@ class SettingsForm : Form
     Toggle tProfPopup, tProfClick, tProfVol;
     bool profLoading = false;
     // Updates
-    Label hUpd, lVersion, lRepo, lResult, gRoll, lRollInfo, lRollResult;
-    ComboBox cbRoll;
-    FlatBtn bRollLoad, bRollInstall;
-    List<UpdateInfo> rollList = new List<UpdateInfo>();
+    Label hUpd, lVersion, lRepo, lResult, gRoll, lRollInfo, gShareCode, lShareInfo;
+    FlatBtn bRollLoad, bShareCode;
     Toggle tUpdate;
     FlatBtn bCheck;
     // Hilfe und Kontakt
@@ -136,10 +141,12 @@ class SettingsForm : Form
         BuildControls(pages[1]);
         BuildConnections(pages[2]);
         BuildStreamer(pages[3]);
-        BuildProfiles(pages[4]);
-        BuildDesign(pages[5]);
-        BuildUpdates(pages[6]);
-        BuildHelp(pages[7]);
+        BuildSafe(pages[4]);
+        BuildProfiles(pages[5]);
+        BuildDesign(pages[6]);
+        BuildUpdates(pages[7]);
+        BuildNews(pages[8]);
+        BuildHelp(pages[9]);
 
         LoadValues();
         TakeSnapshot();
@@ -411,7 +418,7 @@ class SettingsForm : Form
     // Nur den aktuellen Tab auf die Standardwerte zuruecksetzen
     void ResetSection()
     {
-        if (curTab == 7) return;   // Hilfe: nichts zurueckzusetzen
+        if (curTab >= 8) return;   // Was ist neu und Hilfe: nichts zurueckzusetzen
         if (MessageBox.Show(this, Lang.T("reset_confirm"), Lang.T("reset_btn"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         switch (curTab)
         {
@@ -432,7 +439,7 @@ class SettingsForm : Form
             case 2:
                 Config.Discord = true;
                 Config.DiscordCover = true;
-                Config.Capturable = false;
+                Config.Capturable = true;
                 break;
             case 3:
                 Config.StreamFile = false;
@@ -440,18 +447,23 @@ class SettingsForm : Form
                 Config.StreamFormat = "{artist} - {title}";
                 break;
             case 4:
+                Config.StreamSafe = false;
+                Config.BlockList = "";
+                Config.BlockSkip = false;
+                break;
+            case 5:
                 GameProfiles.Items.Clear();
                 GameProfiles.Store();
                 ProfRefreshList();
                 ProfShow();
                 break;
-            case 5:
+            case 6:
                 Config.Toast = false;
                 Config.PerPixel = false;
                 Config.BgAlpha = 100;
                 Config.ShufRep = false;
                 break;
-            case 6:
+            case 7:
                 Config.AutoUpdate = true;
                 break;
         }
@@ -566,15 +578,9 @@ class SettingsForm : Form
         bDcRetry.Click += delegate { ov.ReconnectDiscord(); };
         p.Controls.Add(bDcRetry);
         lDcHelp = Lbl(p, 36, 216, 560, 34, 9f, DIM, FontStyle.Regular);
-        gCap = Group(p, 442);
-        tCap = Tog(p, 482);
-        tCap.Visible = false;
-        bShare = new FlatBtn("", GREEN, Color.Black);
-        bShare.Location = new Point(36, 470);
-        bShare.Size = new Size(250, 32);
-        bShare.Click += delegate { ov.ToggleShare(); };
-        p.Controls.Add(bShare);
-        lCapHint = Lbl(p, 296, 466, 300, 40, 9f, DIM, FontStyle.Regular);
+        gCap = Group(p, 436);
+        tCap = Tog(p, 462);
+        lCapHint = Lbl(p, 36, 488, 560, 16, 8f, DIM, FontStyle.Regular);
         bVolTest = new FlatBtn("", FIELD, Color.White);
         bVolTest.Location = new Point(36, 508);
         bVolTest.Size = new Size(200, 30);
@@ -639,7 +645,7 @@ class SettingsForm : Form
         System.Threading.Thread t = new System.Threading.Thread(delegate()
         {
             string win = SpotifyAudio.Debug();
-            string api = "not logged in";
+            string api = Lang.T("vol_nologin");
             if (SpotifyApi.LoggedIn)
             {
                 int pv = -1;
@@ -685,6 +691,114 @@ class SettingsForm : Form
         gDesBtn = Group(p, 404);
         tShuf = Tog(p, 436);
         lShufHint = Lbl(p, 36, 466, 560, 64, 9f, DIM, FontStyle.Regular);
+    }
+
+    // Stream-sicher: Songs von einer Liste im Stream nicht zeigen
+    void BuildSafe(Panel p)
+    {
+        hSafe = Head(p);
+        lSafeInfo = Lbl(p, 36, 62, 560, 56, 9.5f, DIM, FontStyle.Regular);
+        gSafe = Group(p, 122);
+        tSafe = Tog(p, 154);
+        lBlock = Lbl(p, 36, 196, 560, 22, 9.5f, DIM, FontStyle.Regular);
+        tBlock = new TextBox();
+        tBlock.Multiline = true;
+        tBlock.ScrollBars = ScrollBars.Vertical;
+        tBlock.Location = new Point(36, 222);
+        tBlock.Size = new Size(560, 150);
+        tBlock.BackColor = FIELD;
+        tBlock.ForeColor = Color.White;
+        tBlock.BorderStyle = BorderStyle.None;
+        tBlock.Font = new Font("Segoe UI", 10f);
+        p.Controls.Add(tBlock);
+        tSkip = Tog(p, 384);
+        lSafeHint = Lbl(p, 36, 420, 560, 100, 9f, DIM, FontStyle.Regular);
+    }
+
+    // Was ist neu: alle Versionen zum Nachlesen, ein gefundenes Update, Spenden und der Hinweis zu Spotify
+    void BuildNews(Panel p)
+    {
+        hNews = Head(p);
+        lPend = Lbl(p, 36, 62, 400, 26, 11f, GREEN, FontStyle.Bold);
+        bPend = new FlatBtn("", GREEN, Color.Black);
+        bPend.Location = new Point(446, 58);
+        bPend.Size = new Size(150, 34);
+        bPend.Click += delegate { ov.InstallPending(); };
+        p.Controls.Add(bPend);
+        lPend.Visible = false;
+        bPend.Visible = false;
+
+        lNewsVer = Lbl(p, 36, 100, 200, 22, 9.5f, DIM, FontStyle.Regular);
+        cbNews = new ComboBox();
+        cbNews.DropDownStyle = ComboBoxStyle.DropDownList;
+        cbNews.Location = new Point(36, 124);
+        cbNews.Size = new Size(200, 28);
+        cbNews.FlatStyle = FlatStyle.Flat;
+        cbNews.BackColor = FIELD;
+        cbNews.ForeColor = Color.White;
+        cbNews.SelectedIndexChanged += delegate { NewsShow(); };
+        p.Controls.Add(cbNews);
+
+        rtbNews = new RichTextBox();
+        rtbNews.ReadOnly = true;
+        rtbNews.BackColor = FIELD;
+        rtbNews.ForeColor = Color.White;
+        rtbNews.BorderStyle = BorderStyle.None;
+        rtbNews.Font = new Font("Segoe UI", 10f);
+        rtbNews.Location = new Point(36, 164);
+        rtbNews.Size = new Size(560, 270);
+        p.Controls.Add(rtbNews);
+
+        bNewsDonate = new FlatBtn("", GREEN, Color.Black);
+        bNewsDonate.Location = new Point(36, 446);
+        bNewsDonate.Size = new Size(220, 36);
+        bNewsDonate.Click += delegate { ShowDonate(); };
+        bNewsDonate.Visible = Contact.HasDonate;
+        p.Controls.Add(bNewsDonate);
+
+        lNewsDisc = Lbl(p, 36, 492, 560, 46, 8.5f, DIM, FontStyle.Regular);
+        FillNews();
+    }
+
+    void FillNews()
+    {
+        cbNews.Items.Clear();
+        foreach (string v in Changelog.Versions()) cbNews.Items.Add(v);
+        int sel = 0;
+        for (int i = 0; i < cbNews.Items.Count; i++)
+        {
+            Version a, b;
+            if (Version.TryParse(cbNews.Items[i].ToString(), out a) && Version.TryParse(App.Version, out b) && a == b) { sel = i; break; }
+        }
+        if (cbNews.Items.Count > 0) cbNews.SelectedIndex = sel;
+    }
+
+    void NewsShow()
+    {
+        if (cbNews.SelectedIndex < 0) return;
+        string t = Changelog.Section(cbNews.SelectedItem.ToString(), Lang.Cur);
+        rtbNews.Text = t.Length > 0 ? t : Lang.T("news_none");
+    }
+
+    // Ein gefundenes Update: seine Neuerungen stehen direkt hier, mit Knopf zum Installieren
+    void UpdatePend()
+    {
+        UpdateInfo pu = ov.PendingUpdate;
+        bool has = pu != null && pu.Ver > Updater.Current;
+        lPend.Visible = has;
+        bPend.Visible = has;
+        if (has)
+        {
+            lPend.Text = Lang.T("upd_avail", pu.Ver);
+            rtbNews.Text = string.IsNullOrEmpty(pu.Notes) ? Lang.T("news_none") : pu.Notes.Replace("\r", "").Replace("**", "").Replace("\n", "\r\n");
+        }
+    }
+
+    public void ShowNews()
+    {
+        ShowTab(8);
+        FillNews();
+        UpdatePend();
     }
 
     void BuildProfiles(Panel p)
@@ -934,61 +1048,36 @@ class SettingsForm : Form
         gRoll = Group(p, 344);
         lRollInfo = Lbl(p, 36, 376, 560, 40, 9f, DIM, FontStyle.Regular);
         bRollLoad = new FlatBtn("", FIELD, Color.White);
-        bRollLoad.Location = new Point(36, 422);
-        bRollLoad.Size = new Size(200, 32);
-        bRollLoad.Click += delegate { RollLoad(); };
+        bRollLoad.Location = new Point(36, 420);
+        bRollLoad.Size = new Size(260, 34);
+        bRollLoad.Click += delegate { using (VersionsForm f = new VersionsForm(ov)) f.ShowDialog(this); };
         p.Controls.Add(bRollLoad);
-        cbRoll = new ComboBox();
-        cbRoll.DropDownStyle = ComboBoxStyle.DropDownList;
-        cbRoll.Location = new Point(246, 424);
-        cbRoll.Size = new Size(350, 28);
-        cbRoll.FlatStyle = FlatStyle.Flat;
-        cbRoll.BackColor = FIELD;
-        cbRoll.ForeColor = Color.White;
-        p.Controls.Add(cbRoll);
-        bRollInstall = new FlatBtn("", GREEN, Color.Black);
-        bRollInstall.Location = new Point(36, 466);
-        bRollInstall.Size = new Size(260, 36);
-        bRollInstall.Click += delegate { RollInstall(); };
-        p.Controls.Add(bRollInstall);
-        lRollResult = Lbl(p, 36, 510, 560, 30, 9.5f, Color.White, FontStyle.Regular);
+
+        gShareCode = Group(p, 466);
+        bShareCode = new FlatBtn("", FIELD, Color.White);
+        bShareCode.Location = new Point(36, 496);
+        bShareCode.Size = new Size(260, 34);
+        bShareCode.Click += delegate { ShareCodeDialog(); };
+        p.Controls.Add(bShareCode);
+        lShareInfo = Lbl(p, 306, 492, 290, 44, 8.5f, DIM, FontStyle.Regular);
     }
 
-    // Die letzten Versionen von GitHub holen
-    void RollLoad()
+    // Einstellungen und Profile als Code teilen oder einen Code anwenden
+    void ShareCodeDialog()
     {
-        lRollResult.Text = Lang.T("set_checking");
-        System.Threading.Thread t = new System.Threading.Thread(delegate()
+        using (ShareCodeForm f = new ShareCodeForm())
         {
-            List<UpdateInfo> l = null;
-            try { if (Updater.Configured) l = Updater.Recent(); }
-            catch { }
-            try
+            f.ShowDialog(this);
+            if (f.Applied)
             {
-                BeginInvoke(new Action(delegate
-                {
-                    rollList = l ?? new List<UpdateInfo>();
-                    cbRoll.Items.Clear();
-                    foreach (UpdateInfo u in rollList)
-                        cbRoll.Items.Add(u.Ver.ToString() + (u.Ver.ToString() == App.Version ? "  (" + Lang.T("roll_current") + ")" : ""));
-                    if (cbRoll.Items.Count > 0) cbRoll.SelectedIndex = 0;
-                    lRollResult.Text = rollList.Count > 0 ? "" : Lang.T("upd_fail");
-                }));
+                bool wasLoading = loading;
+                loading = true;
+                LoadValues();
+                loading = wasLoading;
+                ProfRefreshList();
+                ProfShow();
             }
-            catch { }
-        });
-        t.IsBackground = true;
-        t.Start();
-    }
-
-    // Gewaehlte Version herunterladen und installieren (wie ein Update)
-    void RollInstall()
-    {
-        int i = cbRoll.SelectedIndex;
-        if (i < 0 || i >= rollList.Count) { lRollResult.Text = Lang.T("roll_pick"); return; }
-        UpdateForm f = new UpdateForm(ov, rollList[i], false);
-        f.SetRollback();
-        f.Show();
+        }
     }
 
     void BuildHelp(Panel p)
@@ -1078,6 +1167,9 @@ class SettingsForm : Form
         tBgOff.Checked = Config.BgOff;
         tPP.Checked = Config.PerPixel;
         tShuf.Checked = Config.ShufRep;
+        tSafe.Checked = Config.StreamSafe;
+        tSkip.Checked = Config.BlockSkip;
+        tBlock.Text = (Config.BlockList ?? "").Replace("\n", "\r\n");
         slBgA.Value = Math.Max(0, Math.Min(100, Config.BgAlpha));
         lBgAVal.Text = slBgA.Value + " %";
         tToast.Checked = Config.Toast;
@@ -1110,6 +1202,9 @@ class SettingsForm : Form
         snapBgOff = Config.BgOff;
         snapPP = Config.PerPixel;
         snapShuf = Config.ShufRep;
+        snapSafe = Config.StreamSafe;
+        snapSkip = Config.BlockSkip;
+        snapBlock = Config.BlockList ?? "";
         snapBgA = Config.BgAlpha;
         snapToast = Config.Toast;
         snapCap = Config.Capturable;
@@ -1138,6 +1233,9 @@ class SettingsForm : Form
         Config.BgOff = snapBgOff;
         Config.PerPixel = snapPP;
         Config.ShufRep = snapShuf;
+        Config.StreamSafe = snapSafe;
+        Config.BlockSkip = snapSkip;
+        Config.BlockList = snapBlock;
         Config.BgAlpha = snapBgA;
         Config.Toast = snapToast;
         Config.Capturable = snapCap;
@@ -1202,6 +1300,9 @@ class SettingsForm : Form
         tBgOff.CheckedChanged += delegate { if (!loading) Apply(); };
         tPP.CheckedChanged += delegate { if (!loading) Apply(); };
         tShuf.CheckedChanged += delegate { if (!loading) Apply(); };
+        tSafe.CheckedChanged += delegate { if (!loading) Apply(); };
+        tSkip.CheckedChanged += delegate { if (!loading) Apply(); };
+        tBlock.TextChanged += delegate { if (!loading) Apply(); };
         slBgA.ValueChanged += delegate { lBgAVal.Text = slBgA.Value + " %"; if (!loading) Apply(); };
         tToast.CheckedChanged += delegate { if (!loading) Apply(); };
         tCap.CheckedChanged += delegate { if (!loading) Apply(); };
@@ -1248,7 +1349,6 @@ class SettingsForm : Form
         gCap.Text = Lang.T("cap_grp").ToUpper();
         tCap.Text = Lang.T("cap_toggle");
         lCapHint.Text = Lang.T("cap_hint");
-        bShare.Text = Lang.T("share_btn");
         bVolTest.Text = Lang.T("vol_test");
         gSpotify.Text = Lang.T("grp_spotify").ToUpper();
         lSpId.Text = Lang.T("set_spid");
@@ -1295,14 +1395,29 @@ class SettingsForm : Form
         gDesBtn.Text = Lang.T("des_grp_btn").ToUpper();
         tShuf.Text = Lang.T("set_shuf");
         lShufHint.Text = Lang.T("shuf_hint");
+        hSafe.Text = Lang.T("tab_safe");
+        lSafeInfo.Text = Lang.T("safe_info");
+        gSafe.Text = Lang.T("safe_grp").ToUpper();
+        tSafe.Text = Lang.T("safe_toggle");
+        lBlock.Text = Lang.T("safe_list");
+        tSkip.Text = Lang.T("safe_skip");
+        lSafeHint.Text = Lang.T("safe_hint");
+        hNews.Text = Lang.T("tab_news");
+        lNewsVer.Text = Lang.T("news_ver");
+        bPend.Text = Lang.T("upd_now");
+        bNewsDonate.Text = Lang.T("set_donate");
+        lNewsDisc.Text = Lang.T("disclaimer_long");
         lSearch.Text = Lang.T("srch_label");
+        Text = Lang.T("win_settings");
         bReset.Text = Lang.T("reset_btn");
 
         hUpd.Text = Lang.T("tab_updates");
         gRoll.Text = Lang.T("roll_grp").ToUpper();
         lRollInfo.Text = Lang.T("roll_info");
-        bRollLoad.Text = Lang.T("roll_load");
-        bRollInstall.Text = Lang.T("roll_install");
+        bRollLoad.Text = Lang.T("roll_open");
+        gShareCode.Text = Lang.T("share_grp").ToUpper();
+        bShareCode.Text = Lang.T("share_open");
+        lShareInfo.Text = Lang.T("share_short");
         lVersion.Text = Lang.T("set_version", App.Version);
         lRepo.Text = Updater.Configured ? Lang.T("set_repo", Updater.Repo) : Lang.T("set_norepo");
         tUpdate.Text = Lang.T("set_update");
@@ -1381,6 +1496,9 @@ class SettingsForm : Form
         Config.BgOff = tBgOff.Checked;
         Config.PerPixel = tPP.Checked;
         Config.ShufRep = tShuf.Checked;
+        Config.StreamSafe = tSafe.Checked;
+        Config.BlockSkip = tSkip.Checked;
+        Config.BlockList = tBlock.Text.Replace("\r\n", "\n");
         Config.BgAlpha = slBgA.Value;
         Config.Toast = tToast.Checked;
         Config.Capturable = tCap.Checked;
@@ -1412,66 +1530,5 @@ class SettingsForm : Form
             }
         }
         catch { }
-    }
-}
-
-// Spenden-Fenster: freundlich, freiwillig, mit einem Knopf pro Betrag
-class DonateForm : Form
-{
-    static readonly Color BG = Color.FromArgb(24, 24, 24);
-    static readonly Color FIELD = Color.FromArgb(40, 40, 40);
-    static readonly Color GREEN = Color.FromArgb(29, 185, 84);
-
-    public DonateForm(List<KeyValuePair<string, string>> links)
-    {
-        Text = Lang.T("set_donate");
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        StartPosition = FormStartPosition.CenterParent;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ShowInTaskbar = false;
-        BackColor = BG;
-        int w = 400;
-        int y = 20;
-
-        Label head = new Label();
-        head.Text = Lang.T("donate_head");
-        head.ForeColor = GREEN;
-        head.BackColor = BG;
-        head.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
-        head.Location = new Point(24, y);
-        head.Size = new Size(w - 48, 30);
-        Controls.Add(head);
-        y += 38;
-
-        Label info = new Label();
-        info.Text = Lang.T("donate_text");
-        info.ForeColor = Color.FromArgb(190, 190, 190);
-        info.BackColor = BG;
-        info.Font = new Font("Segoe UI", 9.5f);
-        info.Location = new Point(24, y);
-        info.Size = new Size(w - 48, 58);
-        Controls.Add(info);
-        y += 68;
-
-        foreach (KeyValuePair<string, string> d in links)
-        {
-            string url = d.Value;
-            FlatBtn b = new FlatBtn(d.Key, FIELD, Color.White);
-            b.Location = new Point(24, y);
-            b.Size = new Size(w - 48, 40);
-            b.Click += delegate { try { Process.Start(url); } catch { } };
-            Controls.Add(b);
-            y += 48;
-        }
-
-        y += 6;
-        FlatBtn close = new FlatBtn(Lang.T("set_close"), BG, Color.FromArgb(170, 170, 170));
-        close.Location = new Point(24, y);
-        close.Size = new Size(w - 48, 36);
-        close.Click += delegate { Close(); };
-        Controls.Add(close);
-        y += 46;
-        ClientSize = new Size(w, y);
     }
 }

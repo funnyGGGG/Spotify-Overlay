@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 static class App
 {
-    public const string Version = "2.1";
+    public const string Version = "2.2";
 }
 
 // Einstellungen, liegen in der Registry unter HKCU\Software\SpotifyOverlay
@@ -31,7 +31,10 @@ static class Config
     public static bool Toast = false;           // Animation bei neuem Song
     public static bool PerPixel = false;        // erweiterte Transparenz (Alpha pro Pixel), nach Neustart
     public static int BgAlpha = 100;            // Deckkraft des Hintergrunds in Prozent (nur mit erweiterter Transparenz)
-    public static bool Capturable = false;      // Overlay als Fenster teilbar (Discord, OBS), nach Neustart
+    public static bool Capturable = true;       // Overlay, Songtext und Einstellungen sind fuer Discord und OBS als Fenster sichtbar
+    public static bool StreamSafe = false;      // Stream-sicher: Songs von der Liste nicht im Stream zeigen
+    public static string BlockList = "";        // Kuenstler oder Titel, einer pro Zeile
+    public static bool BlockSkip = false;       // Songs von der Liste automatisch ueberspringen
     public static bool Waves = false;           // Mini-Wellen
     public static bool ShufRep = false;         // Knoepfe fuer Zufall und Wiederholen im Overlay
     public static string LastVersion = "";      // zuletzt gestartete Version (fuer das "Was ist neu"-Tutorial)
@@ -87,7 +90,10 @@ static class Config
                     PerPixel = GetInt(k, "PerPixel", 0) == 1;
                     BgAlpha = GetInt(k, "BgAlpha", 100);
                     if (BgAlpha < 0 || BgAlpha > 100) BgAlpha = 100;
-                    Capturable = GetInt(k, "Capturable", 0) == 1;
+                    Capturable = GetInt(k, "ShareWin", 1) == 1;
+                    StreamSafe = GetInt(k, "StreamSafe", 0) == 1;
+                    BlockList = (k.GetValue("BlockList") as string) ?? "";
+                    BlockSkip = GetInt(k, "BlockSkip", 0) == 1;
                     Waves = GetInt(k, "Waves", 0) == 1;
                     ShufRep = GetInt(k, "ShufRep", 0) == 1;
                     LastVersion = (k.GetValue("LastVersion") as string) ?? "";
@@ -141,7 +147,10 @@ static class Config
                 k.SetValue("Toast", Toast ? 1 : 0);
                 k.SetValue("PerPixel", PerPixel ? 1 : 0);
                 k.SetValue("BgAlpha", BgAlpha);
-                k.SetValue("Capturable", Capturable ? 1 : 0);
+                k.SetValue("ShareWin", Capturable ? 1 : 0);
+                k.SetValue("StreamSafe", StreamSafe ? 1 : 0);
+                k.SetValue("BlockList", BlockList ?? "");
+                k.SetValue("BlockSkip", BlockSkip ? 1 : 0);
                 k.SetValue("Waves", Waves ? 1 : 0);
                 k.SetValue("ShufRep", ShufRep ? 1 : 0);
                 k.SetValue("LastVersion", LastVersion ?? "");
