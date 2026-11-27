@@ -169,6 +169,8 @@ class SetupForm : Form
     ComboBox cbLang;
     TextBox txtDir;
     Toggle tDesk, tAuto, tDiscord, tUpdate, tRun;
+    Label lDisc, lDoneDisc;
+    FlatBtn bDonate;
     FlatBtn bBrowse, bCancel, bInstall, bFinish;
     Bar bar;
 
@@ -333,6 +335,7 @@ class SetupForm : Form
             dir = d;
             Work();
         };
+        lDisc = Lbl(pOpt, 0, 366, 196, 40, 7.5f, GREY, FontStyle.Regular);
         pOpt.Controls.Add(bCancel);
         pOpt.Controls.Add(bInstall);
     }
@@ -382,6 +385,14 @@ class SetupForm : Form
             Close();
         };
         pDone.Controls.Add(bFinish);
+
+        lDoneDisc = Lbl(pDone, 0, 296, 468, 50, 8.5f, GREY, FontStyle.Regular);
+        bDonate = new FlatBtn("", FIELD, Color.White);
+        bDonate.Location = new Point(0, 366);
+        bDonate.Size = new Size(200, 38);
+        bDonate.Click += delegate { using (DonateForm f = new DonateForm(DonateData.Links())) f.ShowDialog(this); };
+        bDonate.Visible = !uninstall && DonateData.Links().Count > 0;
+        pDone.Controls.Add(bDonate);
     }
 
     // Alle Texte in der gewaehlten Sprache setzen
@@ -408,10 +419,13 @@ class SetupForm : Form
             tAuto.Text = Lang.T("chk_auto");
             tDiscord.Text = Lang.T("chk_discord");
             tUpdate.Text = Lang.T("chk_update");
+            if (lDisc != null) lDisc.Text = Lang.T("disclaimer_short");
             bCancel.Text = Lang.T("btn_cancel");
             bInstall.Text = Lang.T("btn_install");
         }
         tRun.Text = Lang.T("run_now");
+        lDoneDisc.Text = Lang.T("disclaimer_long");
+        bDonate.Text = Lang.T("set_donate");
         bFinish.Text = Lang.T("btn_finish");
         Invalidate();
     }
