@@ -38,9 +38,23 @@ jobs:
           "%CSC%" %OPTS% /resource:build\SpotifyOverlay.exe,payload.exe /resource:assets\cover.png,cover.png /resource:assets\donate.txt,donate.txt %REFS% /out:build\SpotifyOverlay_Setup.exe installer\Setup.cs src\Lang.cs src\Config.cs src\UI.cs src\DonateData.cs src\DonateForm.cs src\AssemblyInfo.cs
           certutil -hashfile build\SpotifyOverlay_Setup.exe SHA256 > build\SHA256.txt
 
+      - name: Release notes
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          $out = @()
+          $on = $false
+          foreach ($l in (Get-Content CHANGELOG.md -Encoding UTF8)) {
+            if ($l.StartsWith("## ")) { $on = ($l.Substring(3).Trim() -eq $tag); continue }
+            if ($on) { $out += $l }
+          }
+          if ($out.Count -eq 0) { $out = @("Spotify Overlay " + $tag) }
+          Set-Content -Path build/RELEASE_NOTES.md -Value $out -Encoding UTF8
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: build/RELEASE_NOTES.md
           files: |
             build/SpotifyOverlay_Setup.exe
             build/SHA256.txt
