@@ -1064,10 +1064,10 @@ class Overlay : Form
     }
 
     // Nach einem Update: die Einstellungen oeffnen, direkt auf der Seite "Was ist neu"
-    public void ShowWhatsNew()
+    public void ShowWhatsNew(string since)
     {
         OpenSettings();
-        if (settings != null && !settings.IsDisposed) settings.ShowNews();
+        if (settings != null && !settings.IsDisposed) settings.ShowNews(since);
     }
 
     UpdateInfo pendingUpdate = null;
@@ -1783,12 +1783,13 @@ class Overlay : Form
         }
         else if (Config.LastVersion != App.Version)
         {
-            // neue Version installiert: einmal zeigen, was neu ist
+            // neue Version installiert: einmal zeigen, was neu ist (alles seit der letzten Version)
+            string sinceVer = Config.LastVersion.Length > 0 ? Config.LastVersion : "0.0";
             Config.LastVersion = App.Version;
             Config.Save();
             System.Windows.Forms.Timer nt = new System.Windows.Forms.Timer();
             nt.Interval = 1500;
-            nt.Tick += delegate { nt.Stop(); nt.Dispose(); ShowWhatsNew(); };
+            nt.Tick += delegate { nt.Stop(); nt.Dispose(); ShowWhatsNew(sinceVer); };
             nt.Start();
         }
     }

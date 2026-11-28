@@ -37,6 +37,37 @@ static class Changelog
         return v;
     }
 
+    // Release-Text von GitHub (enthaelt die Zeilen aus CHANGELOG.md): nur die Zeilen der gewaehlten Sprache
+    public static string FromNotes(string notes, string lang)
+    {
+        string tag = lang == "de" ? "- **DE:** " : "- **EN:** ";
+        StringBuilder sb = new StringBuilder();
+        foreach (string raw in (notes ?? "").Replace("\r", "").Split('\n'))
+        {
+            string l = raw.Trim();
+            if (l.StartsWith(tag))
+                sb.Append("\u2022 ").Append(l.Substring(tag.Length).Replace("**", "")).Append("\n\n");
+        }
+        string r = sb.ToString().Trim();
+        if (r.Length == 0) r = (notes ?? "").Replace("\r", "").Replace("**", "").Trim();
+        return r.Replace("\n", "\r\n");
+    }
+
+    // Alles Neue aller Versionen, die neuer sind als "since" (zum Beispiel nach einem Sprung von 1.18 auf 2.2)
+    public static string Since(Version since, string lang)
+    {
+        StringBuilder sb = new StringBuilder();
+        foreach (string v in Versions())
+        {
+            Version vv;
+            if (!Version.TryParse(v, out vv) || vv <= since) continue;
+            string sec = Section(v, lang);
+            if (sec.Length == 0) continue;
+            sb.Append(v).Append("\r\n").Append(sec).Append("\r\n\r\n");
+        }
+        return sb.ToString().Trim();
+    }
+
     public static string Section(string version, string lang)
     {
         string tag = lang == "de" ? "- **DE:** " : "- **EN:** ";

@@ -39,6 +39,8 @@ class SettingsForm : Form
     ComboBox cbNews;
     RichTextBox rtbNews;
     FlatBtn bPend, bNewsDonate;
+    string newsSince = "";
+    bool hasSince = false;
     const int TABS = 10;
     NavItem[] nav = new NavItem[TABS];
     Panel[] pages = new Panel[TABS];
@@ -248,12 +250,12 @@ class SettingsForm : Form
         lSearch.ForeColor = Color.FromArgb(120, 120, 120);
         lSearch.BackColor = SIDE;
         lSearch.Font = new Font("Segoe UI", 8.5f);
-        lSearch.Location = new Point(16, 426);
+        lSearch.Location = new Point(16, 504);
         lSearch.Size = new Size(160, 16);
         side.Controls.Add(lSearch);
 
         tSearch = new TextBox();
-        tSearch.Location = new Point(14, 444);
+        tSearch.Location = new Point(14, 522);
         tSearch.Size = new Size(162, 24);
         tSearch.BackColor = FIELD;
         tSearch.ForeColor = Color.White;
@@ -763,20 +765,35 @@ class SettingsForm : Form
     void FillNews()
     {
         cbNews.Items.Clear();
+        hasSince = false;
+        Version sv, cv;
+        if (newsSince.Length > 0 && Version.TryParse(newsSince, out sv) && Version.TryParse(App.Version, out cv) && sv < cv)
+        {
+            // gerade aktualisiert: ganz oben "Alles Neue seit deiner letzten Version"
+            cbNews.Items.Add(Lang.T("news_since", newsSince == "0.0" ? "..." : newsSince));
+            hasSince = true;
+        }
         foreach (string v in Changelog.Versions()) cbNews.Items.Add(v);
         int sel = 0;
-        for (int i = 0; i < cbNews.Items.Count; i++)
-        {
-            Version a, b;
-            if (Version.TryParse(cbNews.Items[i].ToString(), out a) && Version.TryParse(App.Version, out b) && a == b) { sel = i; break; }
-        }
+        if (!hasSince)
+            for (int i = 0; i < cbNews.Items.Count; i++)
+            {
+                Version a, b;
+                if (Version.TryParse(cbNews.Items[i].ToString(), out a) && Version.TryParse(App.Version, out b) && a == b) { sel = i; break; }
+            }
         if (cbNews.Items.Count > 0) cbNews.SelectedIndex = sel;
     }
 
     void NewsShow()
     {
         if (cbNews.SelectedIndex < 0) return;
-        string t = Changelog.Section(cbNews.SelectedItem.ToString(), Lang.Cur);
+        string t;
+        if (hasSince && cbNews.SelectedIndex == 0)
+        {
+            Version sv;
+            t = Version.TryParse(newsSince, out sv) ? Changelog.Since(sv, Lang.Cur) : "";
+        }
+        else t = Changelog.Section(cbNews.SelectedItem.ToString(), Lang.Cur);
         rtbNews.Text = t.Length > 0 ? t : Lang.T("news_none");
     }
 
@@ -790,12 +807,19 @@ class SettingsForm : Form
         if (has)
         {
             lPend.Text = Lang.T("upd_avail", pu.Ver);
-            rtbNews.Text = string.IsNullOrEmpty(pu.Notes) ? Lang.T("news_none") : pu.Notes.Replace("\r", "").Replace("**", "").Replace("\n", "\r\n");
+            rtbNews.Text = string.IsNullOrEmpty(pu.Notes) ? Lang.T("news_none") : Changelog.FromNotes(pu.Notes, Lang.Cur);
         }
     }
 
     public void ShowNews()
     {
+        ShowNews("");
+    }
+
+    // since = Version, von der aus aktualisiert wurde: dann steht ganz oben alles Neue seitdem
+    public void ShowNews(string since)
+    {
+        newsSince = since ?? "";
         ShowTab(8);
         FillNews();
         UpdatePend();

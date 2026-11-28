@@ -209,6 +209,7 @@ static class Lang
         A("disclaimer_long", "Spotify Overlay is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by Spotify. Spotify is a trademark of Spotify AB.", "Spotify Overlay ist ein inoffizielles Fan-Projekt. Es steht in keiner Verbindung zu Spotify und wird nicht von Spotify unterstützt oder gesponsert. Spotify ist eine Marke von Spotify AB.");
         A("vol_nologin", "not logged in (log in to Spotify for an exact match)", "nicht angemeldet (für exakte Lautstärke bei Spotify anmelden)");
         A("win_settings", "Spotify Overlay - Settings", "Spotify Overlay - Einstellungen");
+        A("news_since", "All news since {0}", "Alles Neue seit {0}");
         // neu in 1.18
         A("set_opacity", "Opacity (lower = more see-through)", "Deckkraft (niedriger = durchsichtiger)");
         A("set_size", "Size", "Größe");
