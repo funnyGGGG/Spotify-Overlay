@@ -17,6 +17,8 @@
 - **DE:** Die Spenden-Möglichkeit steht im Update, im Installer und auf der Seite "Was ist neu".
 - **EN:** The installer and the app now say that this is an unofficial fan project, not affiliated with Spotify.
 - **DE:** Der Installer und die App sagen jetzt, dass das ein inoffizielles Fan-Projekt ist und nicht mit Spotify verbunden.
+- **EN:** After an update the "What's new" page shows everything new since your last version. The release text on GitHub now comes from the changelog, so the update view shows all news. The update window got a nicer look.
+- **DE:** Nach einem Update zeigt die Seite "Was ist neu" alles Neue seit deiner letzten Version. Der Release-Text auf GitHub kommt jetzt aus dem Changelog, so zeigt die Update-Ansicht alle Neuerungen. Das Update-Fenster sieht schöner aus.
 - **EN:** When the song changes, the old cover disappears right away and the new cover is shown as soon as it is ready.
 - **DE:** Beim Songwechsel verschwindet das alte Cover sofort, und das neue Cover erscheint, sobald es da ist.
 
