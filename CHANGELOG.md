@@ -17,6 +17,10 @@
 - **DE:** Die Spenden-Möglichkeit steht im Update, im Installer und auf der Seite "Was ist neu".
 - **EN:** The installer and the app now say that this is an unofficial fan project, not affiliated with Spotify.
 - **DE:** Der Installer und die App sagen jetzt, dass das ein inoffizielles Fan-Projekt ist und nicht mit Spotify verbunden.
+- **EN:** The overlay itself can now be picked as a window in Discord and OBS (it no longer uses the "no activate" window style that hid it from the window list). Clicking it still never steals focus from your game.
+- **DE:** Das Overlay selbst lässt sich jetzt in Discord und OBS als Fenster wählen (es nutzt nicht mehr den Fenster-Stil "nicht aktivieren", der es aus der Fensterliste versteckt hat). Ein Klick darauf nimmt deinem Spiel weiterhin nie den Fokus.
+- **EN:** Nicer settings: icons in the sidebar and a fine frame around every group.
+- **DE:** Schönere Einstellungen: Symbole in der Seitenleiste und ein feiner Rahmen um jede Gruppe.
 - **EN:** After an update the "What's new" page shows everything new since your last version. The release text on GitHub now comes from the changelog, so the update view shows all news. The update window got a nicer look.
 - **DE:** Nach einem Update zeigt die Seite "Was ist neu" alles Neue seit deiner letzten Version. Der Release-Text auf GitHub kommt jetzt aus dem Changelog, so zeigt die Update-Ansicht alle Neuerungen. Das Update-Fenster sieht schöner aus.
 - **EN:** When the song changes, the old cover disappears right away and the new cover is shown as soon as it is ready.
