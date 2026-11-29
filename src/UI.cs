@@ -202,6 +202,24 @@ class Slider : Control
 class NavItem : Control
 {
     bool sel, hover;
+    static int mdl2 = -1;     // gibt es die Symbolschrift (ab Windows 10)?
+
+    public string Glyph = "";
+
+    static bool HasSymbols()
+    {
+        if (mdl2 < 0)
+        {
+            mdl2 = 0;
+            try
+            {
+                foreach (FontFamily ff in FontFamily.Families)
+                    if (ff.Name == "Segoe MDL2 Assets") { mdl2 = 1; break; }
+            }
+            catch { }
+        }
+        return mdl2 == 1;
+    }
 
     public bool Selected { get { return sel; } set { sel = value; Invalidate(); } }
 
@@ -225,11 +243,18 @@ class NavItem : Control
         if (sel)
             using (SolidBrush b = new SolidBrush(Color.FromArgb(29, 185, 84)))
                 g.FillRectangle(b, 0, 0, 3, Height);
+        bool icon = Glyph.Length > 0 && HasSymbols();
         using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
         using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(170, 170, 170)))
         {
             sf.LineAlignment = StringAlignment.Center;
-            g.DrawString(Text, Font, t, new RectangleF(20, 0, Width - 24, Height), sf);
+            if (icon)
+            {
+                using (Font gf = new Font("Segoe MDL2 Assets", 12f))
+                using (SolidBrush gb = new SolidBrush(sel ? Color.FromArgb(29, 185, 84) : Color.FromArgb(140, 140, 140)))
+                    g.DrawString(Glyph, gf, gb, new RectangleF(16, 0, 30, Height), sf);
+            }
+            g.DrawString(Text, Font, t, new RectangleF(icon ? 50 : 20, 0, Width - (icon ? 54 : 24), Height), sf);
         }
     }
 }

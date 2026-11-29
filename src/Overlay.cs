@@ -248,7 +248,9 @@ class Overlay : Form
         get
         {
             CreateParams cp = base.CreateParams;
-            cp.ExStyle |= Config.Capturable ? 0x08000000 : (0x08000000 | 0x80);   // NOACTIVATE (+ TOOLWINDOW): nimmt dem Spiel nie den Fokus
+            // Fuer Discord und OBS: ohne Werkzeugfenster und ohne NOACTIVATE, sonst fehlt das Fenster in deren Fensterliste.
+            // Den Fokus nimmt es dem Spiel trotzdem nie (siehe WM_MOUSEACTIVATE in WndProc).
+            if (!Config.Capturable) cp.ExStyle |= 0x08000000 | 0x80;
             if (pp) cp.ExStyle |= 0x80000;   // LAYERED: Alpha pro Pixel
             if (clickThrough) cp.ExStyle |= 0x20;   // Durchklickbar bleibt an
             return cp;
@@ -637,11 +639,23 @@ class Overlay : Form
     // Ohne das Werkzeugfenster-Merkmal listen Discord und OBS Overlay und Songtext als normale Fenster.
     static void SetToolStyle(IntPtr h, bool tool)
     {
+        const int FLAGS = 0x08000000 | 0x80;   // NOACTIVATE + TOOLWINDOW
         int ex = GetWindowLong(h, -20);
-        int want = tool ? (ex | 0x80) : (ex & ~0x80);
+        int want = tool ? (ex | FLAGS) : (ex & ~FLAGS);
         if (want == ex) return;
         SetWindowLong(h, -20, want);
         SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020);
+    }
+
+    // Kurzer Zustand fuer die Einstellungen (hilft bei der Fehlersuche, wenn Discord das Fenster nicht zeigt)
+    public string ShareDiag()
+    {
+        try
+        {
+            int ex = IsHandleCreated ? GetWindowLong(Handle, -20) : 0;
+            return "tool=" + ((ex & 0x80) != 0 ? "yes" : "no") + ", noactivate=" + ((ex & 0x08000000) != 0 ? "yes" : "no") + ", visible=" + (Visible ? "yes" : "no") + ", title=" + Text;
+        }
+        catch { return "?"; }
     }
 
     void ApplyCapturable()
@@ -1797,6 +1811,7 @@ class Overlay : Form
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x0312) { HotKeyPressed((int)m.WParam); return; }
+        if (m.Msg == 0x0021) { m.Result = (IntPtr)3; return; }   // WM_MOUSEACTIVATE: ein Klick aktiviert das Overlay nie (MA_NOACTIVATE)
         base.WndProc(ref m);
     }
 

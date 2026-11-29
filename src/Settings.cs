@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -42,6 +43,8 @@ class SettingsForm : Form
     string newsSince = "";
     bool hasSince = false;
     const int TABS = 10;
+    // Symbole der Tabs (Segoe MDL2 Assets): Allgemein, Steuerung, Verbindungen, Streamer, Stream-sicher, Profile, Aussehen, Updates, Was ist neu, Hilfe
+    static readonly string[] NavGlyphs = new string[] { "\uE713", "\uE765", "\uE774", "\uE714", "\uE72E", "\uE7FC", "\uE790", "\uE895", "\uE946", "\uE897" };
     NavItem[] nav = new NavItem[TABS];
     Panel[] pages = new Panel[TABS];
     Label lSideVer, lSaved;
@@ -130,6 +133,7 @@ class SettingsForm : Form
             p.Visible = false;
             Controls.Add(p);
             pages[i] = p;
+            p.Paint += PagePaint;
         }
         pageSearch = new Panel();
         pageSearch.Location = new Point(190, 0);
@@ -194,7 +198,42 @@ class SettingsForm : Form
 
     Label Group(Panel p, int y)
     {
-        return Lbl(p, 36, y, 560, 22, 9.5f, GREEN, FontStyle.Bold);
+        Label l = Lbl(p, 36, y, 560, 22, 9.5f, GREEN, FontStyle.Bold);
+        l.Tag = "grp";   // um jede Gruppe wird ein feiner Rahmen gezeichnet (siehe PagePaint)
+        return l;
+    }
+
+    static GraphicsPath CardPath(Rectangle r, int d)
+    {
+        GraphicsPath gp = new GraphicsPath();
+        int dd = d * 2;
+        gp.AddArc(r.X, r.Y, dd, dd, 180, 90);
+        gp.AddArc(r.Right - dd, r.Y, dd, dd, 270, 90);
+        gp.AddArc(r.Right - dd, r.Bottom - dd, dd, dd, 0, 90);
+        gp.AddArc(r.X, r.Bottom - dd, dd, dd, 90, 90);
+        gp.CloseFigure();
+        return gp;
+    }
+
+    // Jede Gruppe bekommt einen feinen abgerundeten Rahmen: die Seiten wirken geordneter
+    void PagePaint(object sender, PaintEventArgs e)
+    {
+        Panel p = (Panel)sender;
+        List<Control> gs = new List<Control>();
+        foreach (Control c in p.Controls)
+            if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
+        if (gs.Count == 0) return;
+        gs.Sort(delegate(Control a, Control b) { return a.Top.CompareTo(b.Top); });
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        for (int i = 0; i < gs.Count; i++)
+        {
+            int top = gs[i].Top - 10;
+            int bottom = i + 1 < gs.Count ? gs[i + 1].Top - 16 : p.Height - 8;
+            if (bottom - top < 30) continue;
+            using (GraphicsPath gp = CardPath(new Rectangle(22, top, 592, bottom - top), 10))
+            using (Pen pen = new Pen(Color.FromArgb(54, 54, 54), 1f))
+                e.Graphics.DrawPath(pen, gp);
+        }
     }
 
     TextBox Box(Panel p, int x, int y, int w)
@@ -238,6 +277,7 @@ class SettingsForm : Form
         for (int i = 0; i < TABS; i++)
         {
             NavItem n = new NavItem();
+            n.Glyph = NavGlyphs[i];
             n.Location = new Point(0, 80 + i * 42);
             n.Size = new Size(190, 40);
             int idx = i;
@@ -582,13 +622,13 @@ class SettingsForm : Form
         lDcHelp = Lbl(p, 36, 216, 560, 34, 9f, DIM, FontStyle.Regular);
         gCap = Group(p, 436);
         tCap = Tog(p, 462);
-        lCapHint = Lbl(p, 36, 488, 560, 16, 8f, DIM, FontStyle.Regular);
+        lCapHint = Lbl(p, 36, 484, 560, 28, 8f, DIM, FontStyle.Regular);
         bVolTest = new FlatBtn("", FIELD, Color.White);
-        bVolTest.Location = new Point(36, 508);
+        bVolTest.Location = new Point(36, 514);
         bVolTest.Size = new Size(200, 30);
         bVolTest.Click += delegate { VolTest(); };
         p.Controls.Add(bVolTest);
-        lVolTest = Lbl(p, 246, 506, 350, 36, 8.5f, DIM, FontStyle.Regular);
+        lVolTest = Lbl(p, 246, 512, 350, 32, 8.5f, DIM, FontStyle.Regular);
 
         gSpotify = Group(p, 252);
         lSpId = Lbl(p, 36, 284, 560, 22, 9.5f, DIM, FontStyle.Regular);
@@ -1372,7 +1412,7 @@ class SettingsForm : Form
         lDcHelp.Text = Lang.T("dc_help");
         gCap.Text = Lang.T("cap_grp").ToUpper();
         tCap.Text = Lang.T("cap_toggle");
-        lCapHint.Text = Lang.T("cap_hint");
+        lCapHint.Text = Lang.T("cap_hint") + "  [" + ov.ShareDiag() + "]";
         bVolTest.Text = Lang.T("vol_test");
         gSpotify.Text = Lang.T("grp_spotify").ToUpper();
         lSpId.Text = Lang.T("set_spid");

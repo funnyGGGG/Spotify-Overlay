@@ -168,7 +168,7 @@ class LyricsForm : Form
         get
         {
             CreateParams cp = base.CreateParams;
-            cp.ExStyle |= Config.Capturable ? 0x08000000 : (0x08000000 | 0x80);   // kein Fokus (und nicht in Alt+Tab, ausser wenn fuer Discord und OBS teilbar)
+            if (!Config.Capturable) cp.ExStyle |= 0x08000000 | 0x80;   // kein Fokus, nicht in Alt+Tab (ausser wenn fuer Discord und OBS teilbar)
             return cp;
         }
     }
@@ -178,6 +178,7 @@ class LyricsForm : Form
     // Fenster verschieben (Kopfzeile) und Groesse aendern (Ecke unten rechts) macht Windows selbst
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == 0x0021) { m.Result = (IntPtr)3; return; }   // WM_MOUSEACTIVATE: nie den Fokus nehmen
         if (m.Msg == 0x0084)   // WM_NCHITTEST
         {
             Point p = PointToClient(new Point((short)((long)m.LParam & 0xFFFF), (short)(((long)m.LParam >> 16) & 0xFFFF)));
