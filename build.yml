@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version and repository
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          $c = Get-Content src/Config.cs -Raw
+          $c = $c -replace 'Version = "[0-9.]+"', ('Version = "' + $v + '"')
+          Set-Content src/Config.cs $c
+          $p = [System.Collections.ArrayList]($v.Split('.'))
+          while ($p.Count -lt 4) { [void]$p.Add('0') }
+          $four = $p -join '.'
+          $a = Get-Content src/AssemblyInfo.cs -Raw
+          $a = $a -replace 'Version\("[0-9.]+"\)', ('Version("' + $four + '")')
+          Set-Content src/AssemblyInfo.cs $a
+          Set-Content assets/repo.txt "${{ github.repository }}"
+
+      - name: Build
+        shell: cmd
+        run: |
+          mkdir build
+          set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+          set REFS=/r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Security.dll /r:Microsoft.CSharp.dll
+          set OPTS=/nologo /target:winexe /optimize+ /codepage:65001 /win32icon:assets\SpotifyOverlay.ico /win32manifest:assets\app.manifest
+          "%CSC%" %OPTS% /resource:assets\cover.png,cover.png /resource:assets\repo.txt,repo.txt /resource:assets\discord.txt,discord.txt /resource:assets\discord_app.txt,discord_app.txt /resource:assets\donate.txt,donate.txt /resource:CHANGELOG.md,CHANGELOG.md %REFS% /out:build\SpotifyOverlay.exe src\Overlay.cs src\Settings.cs src\Lang.cs src\Config.cs src\UI.cs src\Audio.cs src\Discord.cs src\Updater.cs src\HotKeys.cs src\Media.cs src\Json.cs src\SpotifyApi.cs src\Playlists.cs src\UpdateWindow.cs src\Help.cs src\Contact.cs src\Lyrics.cs src\Welcome.cs src\Streamer.cs src\GameProfiles.cs src\Toast.cs src\DonateData.cs src\DonateForm.cs src\SettingsCode.cs src\VersionsForm.cs src\Changelog.cs src\AssemblyInfo.cs
+          "%CSC%" %OPTS% /resource:build\SpotifyOverlay.exe,payload.exe /resource:assets\cover.png,cover.png /resource:assets\donate.txt,donate.txt %REFS% /out:build\SpotifyOverlay_Setup.exe installer\Setup.cs src\Lang.cs src\Config.cs src\UI.cs src\DonateData.cs src\DonateForm.cs src\AssemblyInfo.cs
+          certutil -hashfile build\SpotifyOverlay_Setup.exe SHA256 > build\SHA256.txt
+
+      - name: Release notes
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          $out = @()
+          $on = $false
+          foreach ($l in (Get-Content CHANGELOG.md -Encoding UTF8)) {
+            if ($l.StartsWith("## ")) { $on = ($l.Substring(3).Trim() -eq $tag); continue }
+            if ($on) { $out += $l }
+          }
+          if ($out.Count -eq 0) { $out = @("Spotify Overlay " + $tag) }
+          Set-Content -Path build/RELEASE_NOTES.md -Value $out -Encoding UTF8
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: build/RELEASE_NOTES.md
+          files: |
+            build/SpotifyOverlay_Setup.exe
+            build/SHA256.txt
