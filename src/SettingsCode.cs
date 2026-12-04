@@ -128,8 +128,8 @@ static class SettingsCode
 // Fenster zum Teilen: Code erzeugen (und kopieren) oder einen fremden Code anwenden
 class ShareCodeForm : Form
 {
-    static readonly Color BG = Color.FromArgb(24, 24, 24);
-    static readonly Color FIELD = Color.FromArgb(40, 40, 40);
+    static readonly Color BG = Pal.Bg;
+    static readonly Color FIELD = Pal.Field;
     static readonly Color GREEN = Color.FromArgb(29, 185, 84);
 
     TextBox box;

@@ -9,7 +9,7 @@ using System.Windows.Forms;
 // Fenster, das ein Update anzeigt, herunterlaedt und startet
 class UpdateForm : Form
 {
-    static readonly Color BG = Color.FromArgb(24, 24, 24);
+    static readonly Color BG = Pal.Bg;
 
     Overlay ov;
     UpdateInfo info;
@@ -38,7 +38,7 @@ class UpdateForm : Form
         Panel head = new Panel();
         head.Location = new Point(0, 0);
         head.Size = new Size(480, 84);
-        head.BackColor = Color.FromArgb(32, 32, 32);
+        head.BackColor = Pal.Card;
         Controls.Add(head);
 
         Panel accent = new Panel();
@@ -97,7 +97,7 @@ class UpdateForm : Form
         bar.Size = new Size(436, 8);
         Controls.Add(bar);
 
-        bLater = new FlatBtn(Lang.T("upd_later"), Color.FromArgb(40, 40, 40), Color.White);
+        bLater = new FlatBtn(Lang.T("upd_later"), Pal.Field, Color.White);
         bLater.Location = new Point(206, 332);
         bLater.Click += delegate { Close(); };
         Controls.Add(bLater);
@@ -109,7 +109,7 @@ class UpdateForm : Form
 
         if (Contact.HasDonate)
         {
-            FlatBtn bDonate = new FlatBtn(Lang.T("set_donate"), Color.FromArgb(40, 40, 40), Color.FromArgb(29, 185, 84));
+            FlatBtn bDonate = new FlatBtn(Lang.T("set_donate"), Pal.Field, Color.FromArgb(29, 185, 84));
             bDonate.Location = new Point(22, 332);
             bDonate.Size = new Size(140, 34);
             bDonate.Click += delegate { using (DonateForm f = new DonateForm(Contact.DonateLinks())) f.ShowDialog(this); };

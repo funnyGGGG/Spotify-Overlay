@@ -12,12 +12,12 @@ using Microsoft.Win32;
 // gespeichert wird erst mit "Speichern".
 class SettingsForm : Form
 {
-    static readonly Color BG = Color.FromArgb(24, 24, 24);
-    static readonly Color SIDE = Color.FromArgb(18, 18, 18);
-    static readonly Color FIELD = Color.FromArgb(38, 38, 38);
-    static readonly Color CARD = Color.FromArgb(32, 32, 32);
-    static readonly Color DIM = Color.FromArgb(160, 160, 160);
-    static readonly Color GREEN = Color.FromArgb(29, 185, 84);
+    static readonly Color BG = Pal.Bg;
+    static readonly Color SIDE = Pal.Side;
+    static readonly Color FIELD = Pal.Field;
+    static readonly Color CARD = Pal.Card;
+    static readonly Color DIM = Pal.Dim;
+    static readonly Color GREEN = Pal.Green;
     static readonly string[] NavKeys = { "tab_general", "tab_controls", "tab_connections", "tab_streamer", "tab_safe", "tab_profiles", "tab_design", "tab_updates", "tab_news", "tab_help" };
     static readonly string[] HkText = { "hk_volup", "hk_voldown", "hk_next", "hk_prev", "hk_play", "hk_toggle", "hk_click", "hk_lyrics" };
     const int HK = 8;
@@ -39,7 +39,7 @@ class SettingsForm : Form
     TextBox tBlock;
     ComboBox cbNews;
     RichTextBox rtbNews;
-    FlatBtn bPend, bNewsDonate;
+    FlatBtn bPend, bPendLater, bNewsDonate;
     string newsSince = "";
     bool hasSince = false;
     const int TABS = 10;
@@ -153,6 +153,7 @@ class SettingsForm : Form
         BuildUpdates(pages[7]);
         BuildNews(pages[8]);
         BuildHelp(pages[9]);
+        for (int k = 0; k < TABS; k++) StyleCards(pages[k]);
 
         LoadValues();
         TakeSnapshot();
@@ -201,6 +202,41 @@ class SettingsForm : Form
         Label l = Lbl(p, 36, y, 560, 22, 9.5f, GREEN, FontStyle.Bold);
         l.Tag = "grp";   // um jede Gruppe wird ein feiner Rahmen gezeichnet (siehe PagePaint)
         return l;
+    }
+
+    // Jede Gruppe bekommt eine eigene runde Karte (etwas hellerer Hintergrund). Die Bedienelemente der Gruppe wandern hinein.
+    void StyleCards(Panel p)
+    {
+        List<Control> gs = new List<Control>();
+        foreach (Control c in p.Controls)
+            if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
+        if (gs.Count == 0) return;
+        gs.Sort(delegate(Control a, Control b) { return a.Top.CompareTo(b.Top); });
+        List<Control> all = new List<Control>();
+        foreach (Control c in p.Controls) all.Add(c);
+        for (int i = 0; i < gs.Count; i++)
+        {
+            int top = gs[i].Top - 12;
+            int bottom = i + 1 < gs.Count ? gs[i + 1].Top - 18 : p.Height - 2;
+            if (bottom - top < 30) continue;
+            int nextTop = i + 1 < gs.Count ? gs[i + 1].Top - 4 : int.MaxValue;
+            List<Control> inside = new List<Control>();
+            foreach (Control c in all)
+                if (!(c is Panel) && c.Top >= gs[i].Top - 4 && c.Top < nextTop) inside.Add(c);
+            Panel card = new Panel();
+            card.Location = new Point(22, top);
+            card.Size = new Size(592, bottom - top);
+            card.BackColor = CARD;
+            card.Region = new Region(CardPath(new Rectangle(0, 0, card.Width, card.Height), 12));
+            p.Controls.Add(card);
+            foreach (Control c in inside)
+            {
+                int nx = c.Left - 22, ny = c.Top - top;
+                c.Parent = card;
+                c.Location = new Point(nx, ny);
+                if (c is Label) c.BackColor = CARD;
+            }
+        }
     }
 
     static GraphicsPath CardPath(Rectangle r, int d)
@@ -265,13 +301,21 @@ class SettingsForm : Form
         side.BackColor = SIDE;
         Controls.Add(side);
 
+        PictureBox logo = new PictureBox();
+        logo.Image = Pal.Logo();
+        logo.SizeMode = PictureBoxSizeMode.Zoom;
+        logo.BackColor = SIDE;
+        logo.Location = new Point(16, 18);
+        logo.Size = new Size(34, 34);
+        side.Controls.Add(logo);
+
         Label title = new Label();
         title.Text = "Spotify Overlay";
-        title.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+        title.Font = new Font("Segoe UI Semibold", 11.5f);
         title.ForeColor = Color.White;
         title.BackColor = SIDE;
-        title.Location = new Point(20, 24);
-        title.Size = new Size(160, 26);
+        title.Location = new Point(56, 24);
+        title.Size = new Size(130, 26);
         side.Controls.Add(title);
 
         for (int i = 0; i < TABS; i++)
@@ -320,10 +364,10 @@ class SettingsForm : Form
         Panel bar = new Panel();
         bar.Location = new Point(190, 546);
         bar.Size = new Size(630, 64);
-        bar.BackColor = Color.FromArgb(20, 20, 20);
+        bar.BackColor = Pal.Side;
         Controls.Add(bar);
 
-        lSaved = Lbl(bar, 36, 20, 170, 24, 10f, GREEN, FontStyle.Bold, Color.FromArgb(20, 20, 20));
+        lSaved = Lbl(bar, 36, 20, 170, 24, 10f, GREEN, FontStyle.Bold, Pal.Side);
 
         bReset = new FlatBtn("", FIELD, Color.White);
         bReset.Location = new Point(216, 12);
@@ -409,6 +453,7 @@ class SettingsForm : Form
                     int ny = y + (bc.Top - bandTop);
                     bc.Parent = pageSearch;
                     bc.Location = new Point(bc.Left, ny);
+                    if (bc is Label) bc.BackColor = BG;
                 }
                 y += (bandBottom - bandTop) + 12;
                 any = true;
@@ -445,6 +490,7 @@ class SettingsForm : Form
         {
             movedC[i].Parent = movedP[i];
             movedC[i].Location = movedL[i];
+            if (movedC[i] is Label) movedC[i].BackColor = movedP[i].BackColor;
         }
         movedC.Clear();
         movedP.Clear();
@@ -761,7 +807,12 @@ class SettingsForm : Form
     void BuildNews(Panel p)
     {
         hNews = Head(p);
-        lPend = Lbl(p, 36, 62, 400, 26, 11f, GREEN, FontStyle.Bold);
+        lPend = Lbl(p, 36, 62, 280, 26, 11f, GREEN, FontStyle.Bold);
+        bPendLater = new FlatBtn("", FIELD, Color.White);
+        bPendLater.Location = new Point(326, 58);
+        bPendLater.Size = new Size(110, 34);
+        bPendLater.Click += delegate { ov.DismissPending(); UpdatePend(); };
+        p.Controls.Add(bPendLater);
         bPend = new FlatBtn("", GREEN, Color.Black);
         bPend.Location = new Point(446, 58);
         bPend.Size = new Size(150, 34);
@@ -769,6 +820,7 @@ class SettingsForm : Form
         p.Controls.Add(bPend);
         lPend.Visible = false;
         bPend.Visible = false;
+        bPendLater.Visible = false;
 
         lNewsVer = Lbl(p, 36, 100, 200, 22, 9.5f, DIM, FontStyle.Regular);
         cbNews = new ComboBox();
@@ -844,6 +896,7 @@ class SettingsForm : Form
         bool has = pu != null && pu.Ver > Updater.Current;
         lPend.Visible = has;
         bPend.Visible = has;
+        bPendLater.Visible = has;
         if (has)
         {
             lPend.Text = Lang.T("upd_avail", pu.Ver);
@@ -1469,6 +1522,7 @@ class SettingsForm : Form
         hNews.Text = Lang.T("tab_news");
         lNewsVer.Text = Lang.T("news_ver");
         bPend.Text = Lang.T("upd_now");
+        bPendLater.Text = Lang.T("upd_later");
         bNewsDonate.Text = Lang.T("set_donate");
         lNewsDisc.Text = Lang.T("disclaimer_long");
         lSearch.Text = Lang.T("srch_label");

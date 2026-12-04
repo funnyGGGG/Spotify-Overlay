@@ -33,14 +33,28 @@ class TaskbarHost : Form
     public TaskbarHost(Overlay o, Icon ic)
     {
         ov = o;
-        Text = Config.Capturable ? "Spotify Overlay (Taskleiste / Taskbar)" : "Spotify Overlay";
+        Text = Config.Capturable ? "Spotify Overlay (Stream)" : "Spotify Overlay";
         if (ic != null) Icon = ic;
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = true;
         StartPosition = FormStartPosition.Manual;
-        Location = new Point(0, 0);
-        Size = new Size(1, 1);
-        Opacity = 0;
+        if (Config.Capturable)
+        {
+            // Fuer Discord und OBS: Dieses Fenster zeigt eine Live-Kopie des Overlays, ausserhalb des Bildschirms
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            Location = new Point(-20000, -20000);
+            Size = new Size(Math.Max(1, o.Width), Math.Max(1, o.Height));
+            mirrorTimer = new System.Windows.Forms.Timer();
+            mirrorTimer.Interval = 100;
+            mirrorTimer.Tick += delegate { Mirror(); };
+            mirrorTimer.Start();
+        }
+        else
+        {
+            Location = new Point(0, 0);
+            Size = new Size(1, 1);
+            Opacity = 0;
+        }
         // Nur ein Klick auf die Taskleiste blendet das Overlay um. Alt+Tab aktiviert dieses Fenster
         // ebenfalls, das darf das Overlay NICHT verstecken.
         Activated += delegate { if ((DateTime.Now - born).TotalSeconds > 2 && FromTaskbar()) ov.TaskbarClick(); };
@@ -52,6 +66,30 @@ class TaskbarHost : Form
                 if (FromTaskbar()) ov.TaskbarClick();
             }
         };
+    }
+
+    System.Windows.Forms.Timer mirrorTimer;
+    Bitmap mirrorBmp;
+
+    void Mirror()
+    {
+        try
+        {
+            Bitmap b = ov.Snapshot(0, 0);
+            if (b == null) return;
+            Bitmap old = mirrorBmp;
+            mirrorBmp = b;
+            if (old != null) old.Dispose();
+            if (Width != b.Width || Height != b.Height) Size = b.Size;
+            Invalidate();
+        }
+        catch { }
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        if (mirrorBmp != null) e.Graphics.DrawImage(mirrorBmp, 0, 0);
+        else base.OnPaint(e);
     }
 
     static bool FromTaskbar()
@@ -1086,6 +1124,7 @@ class Overlay : Form
 
     UpdateInfo pendingUpdate = null;
     public UpdateInfo PendingUpdate { get { return pendingUpdate; } }
+    public void DismissPending() { pendingUpdate = null; }
 
     // Das gefundene Update jetzt herunterladen und installieren
     public void InstallPending()
@@ -1178,21 +1217,10 @@ class Overlay : Form
                     BeginInvoke(new Action(delegate
                     {
                         pendingUpdate = info;
-                        if (Config.AutoUpdate)
-                        {
-                            // automatisch installieren: das Fenster zeigt den Fortschritt
-                            if (updateWin != null && !updateWin.IsDisposed) return;
-                            updateWin = new UpdateForm(this, info, true);
-                            updateWin.Show();
-                            return;
-                        }
-                        // sonst steht alles Neue direkt in den Einstellungen (Seite "Was ist neu")
-                        if (manual)
-                        {
-                            OpenSettings();
-                            if (settings != null && !settings.IsDisposed) settings.ShowNews();
-                        }
-                        else Balloon(Lang.T("upd_balloon", info.Ver));
+                        // Es wird nie von selbst installiert: Die Einstellungen oeffnen sich auf "Was ist neu".
+                        // Dort steht, was neu ist, und man entscheidet mit "Jetzt installieren" oder "Spaeter".
+                        OpenSettings();
+                        if (settings != null && !settings.IsDisposed) settings.ShowNews();
                     }));
                 }
                 else say(Lang.T("upd_none"));

@@ -181,7 +181,7 @@ static class Lang
         A("wn5_t", "Updates and Discord", "Updates und Discord");
         A("wn5_x", "Switch to another version in Settings -> Updates if one is buggy. Your Discord activity now has Discord and GitHub buttons.", "Wechsle unter Einstellungen -> Updates die Version, wenn eine Fehler hat. Deine Discord-Aktivität hat jetzt Knöpfe für Discord und GitHub.");
         A("cap_toggle", "Show overlay, lyrics and settings as windows in Discord and OBS", "Overlay, Songtext und Einstellungen als Fenster in Discord und OBS zeigen");
-        A("cap_hint", "Then they show up in the window list when you share a window. The overlay then also appears in Alt+Tab.", "Dann erscheinen sie in der Fensterliste beim Teilen eines Fensters. Das Overlay erscheint dann auch in Alt+Tab.");
+        A("cap_hint", "Then Discord and OBS list the overlay twice: Spotify Overlay and Spotify Overlay (Stream, a live copy). If one is empty, pick the other.", "Dann listen Discord und OBS das Overlay zweimal: Spotify Overlay und Spotify Overlay (Stream, eine Live-Kopie). Ist eines leer, nimm das andere.");
         A("tab_safe", "Stream safe", "Stream-sicher");
         A("tab_news", "What's new", "Was ist neu");
         A("safe_info", "Hides songs you pick from the stream: the OBS page and the text file show a notice instead. On your own screen everything stays as it is. The app cannot know which songs are copyrighted, so you decide.", "Blendet Songs, die du auswählst, im Stream aus: Die OBS-Seite und die Textdatei zeigen dann einen Hinweis. Auf deinem eigenen Bildschirm bleibt alles, wie es ist. Die App kann nicht wissen, welche Songs urheberrechtlich geschützt sind, also entscheidest du.");
@@ -264,7 +264,7 @@ static class Lang
         A("set_volume", "Show Spotify volume slider", "Spotify-Lautstärkeregler anzeigen");
         A("set_discord", "Show music in Discord activity", "Musik in der Discord-Aktivität anzeigen");
         A("set_discordid", "Own Discord application ID (optional - leave empty to use the built-in one)", "Eigene Discord-Anwendungs-ID (optional - leer lassen für die eingebaute)");
-        A("set_update", "Install updates automatically", "Updates automatisch installieren");
+        A("set_update", "Check for updates when the app starts (never installs by itself)", "Beim Start nach Updates suchen (installiert nie von selbst)");
         A("set_auto", "Start with Windows", "Mit Windows starten");
         A("set_tip", "Tip: drag the bottom-right corner of the overlay to resize it.", "Tipp: Zum Ändern der Größe die untere rechte Ecke des Overlays ziehen.");
         A("set_close", "Close", "Schließen");
@@ -281,7 +281,7 @@ static class Lang
         A("chk_desktop", "Create desktop shortcut", "Desktop-Verknüpfung erstellen");
         A("chk_auto", "Start with Windows", "Mit Windows automatisch starten");
         A("chk_discord", "Show music in Discord activity (can be turned off later)", "Musik in der Discord-Aktivität anzeigen (später abschaltbar)");
-        A("chk_update", "Install updates automatically", "Updates automatisch installieren");
+        A("chk_update", "Check for updates automatically", "Automatisch nach Updates suchen");
         A("btn_cancel", "Cancel", "Abbrechen");
         A("btn_install", "Install", "Installieren");
         A("btn_uninstall", "Uninstall", "Deinstallieren");

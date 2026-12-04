@@ -4,22 +4,97 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-// Flacher Button im dunklen Stil
+// Gemeinsame Farben und Formen fuer alle Fenster: dunkler, moderner Stil mit runden Karten
+static class Pal
+{
+    public static readonly Color Bg = Color.FromArgb(16, 16, 22);
+    public static readonly Color Side = Color.FromArgb(12, 12, 17);
+    public static readonly Color Card = Color.FromArgb(24, 24, 33);
+    public static readonly Color Field = Color.FromArgb(34, 34, 46);
+    public static readonly Color Border = Color.FromArgb(46, 46, 62);
+    public static readonly Color Dim = Color.FromArgb(150, 150, 170);
+    public static readonly Color Green = Color.FromArgb(29, 185, 84);
+
+    static Image logo;
+
+    // Das App-Logo (steckt als cover.png in der EXE)
+    public static Image Logo()
+    {
+        if (logo == null)
+        {
+            try
+            {
+                using (System.IO.Stream rs = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("cover.png"))
+                {
+                    if (rs != null) logo = new Bitmap(rs);
+                }
+            }
+            catch { }
+        }
+        return logo;
+    }
+
+    public static GraphicsPath Round(Rectangle r, int d)
+    {
+        GraphicsPath gp = new GraphicsPath();
+        int dd = d * 2;
+        gp.AddArc(r.X, r.Y, dd, dd, 180, 90);
+        gp.AddArc(r.Right - dd, r.Y, dd, dd, 270, 90);
+        gp.AddArc(r.Right - dd, r.Bottom - dd, dd, dd, 0, 90);
+        gp.AddArc(r.X, r.Bottom - dd, dd, dd, 90, 90);
+        gp.CloseFigure();
+        return gp;
+    }
+}
+
+// Runder Button im dunklen Stil (mit Hover und Druck-Zustand)
 class FlatBtn : Button
 {
+    bool hov, down;
+
     public FlatBtn(string text, Color bg, Color fg)
     {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         Text = text;
         BackColor = bg;
         ForeColor = fg;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
-        FlatAppearance.MouseOverBackColor = ControlPaint.Light(bg, 0.25f);
-        FlatAppearance.MouseDownBackColor = ControlPaint.Dark(bg, 0.1f);
         Font = new Font("Segoe UI Semibold", 10f);
         Cursor = Cursors.Hand;
         TabStop = false;
         Size = new Size(130, 36);
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { hov = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hov = false; down = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { down = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+    protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.Clear(Parent != null ? Parent.BackColor : Color.Black);
+        Color fill = BackColor;
+        if (!Enabled) fill = ControlPaint.Dark(fill, 0.3f);
+        else if (down) fill = ControlPaint.Dark(fill, 0.1f);
+        else if (hov) fill = ControlPaint.Light(fill, 0.25f);
+        using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), 9))
+        using (SolidBrush b = new SolidBrush(fill))
+            g.FillPath(b, gp);
+        using (StringFormat sf = new StringFormat())
+        using (SolidBrush t = new SolidBrush(Enabled ? ForeColor : Color.FromArgb(120, 120, 130)))
+        {
+            sf.Alignment = StringAlignment.Center;
+            sf.LineAlignment = StringAlignment.Center;
+            sf.Trimming = StringTrimming.EllipsisCharacter;
+            sf.FormatFlags = StringFormatFlags.NoWrap;
+            g.DrawString(Text, Font, t, new RectangleF(4, 0, Width - 8, Height), sf);
+        }
     }
 }
 
@@ -42,7 +117,7 @@ class Bar : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
-        g.Clear(Color.FromArgb(48, 48, 48));
+        g.Clear(Color.FromArgb(36, 36, 50));
         int w = (int)(Width * val / 100.0);
         if (w < 2) return;
         using (LinearGradientBrush b = new LinearGradientBrush(new Rectangle(0, 0, w, Height), Color.FromArgb(29, 185, 84), Color.FromArgb(232, 120, 40), 0f))
@@ -129,7 +204,7 @@ class Toggle : Control
             p.AddArc(0, y, h, h, 90, 180);
             p.AddArc(w - h, y, h, h, 270, 180);
             p.CloseFigure();
-            using (SolidBrush b = new SolidBrush(on ? Color.FromArgb(29, 185, 84) : Color.FromArgb(74, 74, 74)))
+            using (SolidBrush b = new SolidBrush(on ? Color.FromArgb(29, 185, 84) : Color.FromArgb(62, 62, 82)))
                 g.FillPath(b, p);
         }
         g.FillEllipse(Brushes.White, on ? w - h + 3 : 3, y + 3, h - 6, h - 6);
@@ -190,7 +265,7 @@ class Slider : Control
         g.Clear(Parent != null ? Parent.BackColor : Color.Black);
         float f = (val - min) / (float)(max - min);
         float x = 8 + f * (Width - 16), cy = Height / 2f;
-        using (SolidBrush t = new SolidBrush(Color.FromArgb(70, 70, 70)))
+        using (SolidBrush t = new SolidBrush(Color.FromArgb(56, 56, 76)))
             g.FillRectangle(t, 8, cy - 2, Width - 16, 4);
         using (SolidBrush b = new SolidBrush(Color.FromArgb(29, 185, 84)))
             g.FillRectangle(b, 8, cy - 2, x - 8, 4);
@@ -238,23 +313,28 @@ class NavItem : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-        g.Clear(sel ? Color.FromArgb(34, 34, 34) : (hover ? Color.FromArgb(26, 26, 26) : Color.FromArgb(18, 18, 18)));
+        g.Clear(Pal.Side);
+        if (sel || hover)
+            using (GraphicsPath gp = Pal.Round(new Rectangle(8, 2, Width - 16, Height - 5), 9))
+            using (SolidBrush pb = new SolidBrush(sel ? Color.FromArgb(32, 32, 46) : Color.FromArgb(21, 21, 30)))
+                g.FillPath(pb, gp);
         if (sel)
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(29, 185, 84)))
-                g.FillRectangle(b, 0, 0, 3, Height);
+            using (SolidBrush ab = new SolidBrush(Pal.Green))
+                g.FillRectangle(ab, 11, 11, 3, Height - 22);
         bool icon = Glyph.Length > 0 && HasSymbols();
         using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
-        using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(170, 170, 170)))
+        using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(160, 160, 180)))
         {
             sf.LineAlignment = StringAlignment.Center;
             if (icon)
             {
                 using (Font gf = new Font("Segoe MDL2 Assets", 12f))
-                using (SolidBrush gb = new SolidBrush(sel ? Color.FromArgb(29, 185, 84) : Color.FromArgb(140, 140, 140)))
-                    g.DrawString(Glyph, gf, gb, new RectangleF(16, 0, 30, Height), sf);
+                using (SolidBrush gb = new SolidBrush(sel ? Pal.Green : Color.FromArgb(130, 130, 150)))
+                    g.DrawString(Glyph, gf, gb, new RectangleF(20, 0, 30, Height), sf);
             }
-            g.DrawString(Text, Font, t, new RectangleF(icon ? 50 : 20, 0, Width - (icon ? 54 : 24), Height), sf);
+            g.DrawString(Text, Font, t, new RectangleF(icon ? 54 : 24, 0, Width - (icon ? 58 : 28), Height), sf);
         }
     }
 }
