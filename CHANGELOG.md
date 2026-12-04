@@ -1,5 +1,15 @@
 # Changelog / Änderungen
 
+## 2.3
+- **EN:** New look for the settings, the update window and the installer: modern dark style with round cards, round buttons and a sidebar with pills and icons.
+- **DE:** Neues Aussehen für Einstellungen, Update-Fenster und Installer: moderner dunkler Stil mit runden Karten, runden Knöpfen und einer Seitenleiste mit Symbolen.
+- **EN:** Updates are never installed by themselves anymore. On start the settings open on "What's new" and ask: Install now or Later.
+- **DE:** Updates werden nie mehr von selbst installiert. Beim Start öffnen sich die Einstellungen auf "Was ist neu" und fragen: Jetzt installieren oder Später.
+- **EN:** After an update the settings jump straight to what is new since your last version.
+- **DE:** Nach einem Update springen die Einstellungen direkt zu dem, was seit deiner letzten Version neu ist.
+- **EN:** Screen sharing: the taskbar window now shows a live copy of the overlay (named Spotify Overlay (Stream)), so Discord and OBS have a second window to pick.
+- **DE:** Bildschirm teilen: Das Taskleisten-Fenster zeigt jetzt eine Live-Kopie des Overlays (Name Spotify Overlay (Stream)), so haben Discord und OBS ein zweites Fenster zur Auswahl.
+
 ## 2.2
 - **EN:** No extra stream window anymore. The overlay, the lyrics window and the settings now show up as normal windows in Discord and OBS.
 - **DE:** Kein extra Übertragungs-Fenster mehr. Overlay, Songtext-Fenster und Einstellungen erscheinen jetzt als normale Fenster in Discord und OBS.
