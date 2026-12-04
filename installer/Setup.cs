@@ -153,9 +153,9 @@ class SetupForm : Form
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, int w, int l);
     [DllImport("gdi32.dll")] static extern IntPtr CreateRoundRectRgn(int l, int t, int r, int b, int w, int h);
 
-    static readonly Color BG = Color.FromArgb(24, 24, 24);
-    static readonly Color SIDE = Color.FromArgb(16, 16, 16);
-    static readonly Color FIELD = Color.FromArgb(40, 40, 40);
+    static readonly Color BG = Pal.Bg;
+    static readonly Color SIDE = Pal.Side;
+    static readonly Color FIELD = Pal.Field;
     static readonly Color GREEN = Color.FromArgb(29, 185, 84);
     static readonly Color GREY = Color.FromArgb(160, 160, 160);
     const int SideW = 210;
