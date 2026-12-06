@@ -3,6 +3,10 @@
 ## 2.3
 - **EN:** New look for the settings, the update window and the installer: modern dark style with round cards, round buttons and a sidebar with pills and icons.
 - **DE:** Neues Aussehen für Einstellungen, Update-Fenster und Installer: moderner dunkler Stil mit runden Karten, runden Knöpfen und einer Seitenleiste mit Symbolen.
+- **EN:** New layout inspired by game launchers, in black: a slim icon bar with labels on the left, a top bar with search and round Discord, GitHub and Donate buttons, and a News column on the right with the latest versions.
+- **DE:** Neues Layout nach Vorbild von Spiele-Launchern, in Schwarz: eine schmale Symbol-Leiste mit Beschriftung links, eine Kopfleiste mit Suche und runden Knöpfen für Discord, GitHub und Spenden und rechts eine News-Spalte mit den letzten Versionen.
+- **EN:** After an update a short tutorial shows every new thing, one page each, and then opens the settings on "What's new".
+- **DE:** Nach einem Update zeigt ein kurzes Tutorial jede Neuerung, eine Seite pro Punkt, und öffnet danach die Einstellungen auf "Was ist neu".
 - **EN:** Updates are never installed by themselves anymore. On start the settings open on "What's new" and ask: Install now or Later.
 - **DE:** Updates werden nie mehr von selbst installiert. Beim Start öffnen sich die Einstellungen auf "Was ist neu" und fragen: Jetzt installieren oder Später.
 - **EN:** After an update the settings jump straight to what is new since your last version.
