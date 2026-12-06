@@ -34,6 +34,9 @@ class SettingsForm : Form
     List<Point> movedL = new List<Point>();
     List<Control> searchTemp = new List<Control>();
     FlatBtn bReset;
+    FlatBtn bTopGit, bTopDisc, bTopDon;
+    Panel newsList;
+    Label lNewsHead;
     Label hSafe, lSafeInfo, gSafe, lBlock, lSafeHint, hNews, lPend, lNewsVer, lNewsDisc;
     Toggle tSafe, tSkip;
     TextBox tBlock;
@@ -117,7 +120,7 @@ class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(820, 610);
+        ClientSize = new Size(1060, 674);
         BackColor = BG;
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10f);
@@ -127,7 +130,7 @@ class SettingsForm : Form
         for (int i = 0; i < TABS; i++)
         {
             Panel p = new Panel();
-            p.Location = new Point(190, 0);
+            p.Location = new Point(100, 64);
             p.Size = new Size(630, 546);
             p.BackColor = BG;
             p.Visible = false;
@@ -136,7 +139,7 @@ class SettingsForm : Form
             p.Paint += PagePaint;
         }
         pageSearch = new Panel();
-        pageSearch.Location = new Point(190, 0);
+        pageSearch.Location = new Point(100, 64);
         pageSearch.Size = new Size(630, 546);
         pageSearch.BackColor = BG;
         pageSearch.AutoScroll = true;
@@ -154,6 +157,7 @@ class SettingsForm : Form
         BuildNews(pages[8]);
         BuildHelp(pages[9]);
         for (int k = 0; k < TABS; k++) StyleCards(pages[k]);
+        BuildNewsPanel();
 
         LoadValues();
         TakeSnapshot();
@@ -293,11 +297,12 @@ class SettingsForm : Form
         return t;
     }
 
+    // Schmale Symbol-Leiste links, dunkle Kopfleiste oben (Titel, Suche, runde Knoepfe), News-Spalte rechts
     void BuildSidebar()
     {
         Panel side = new Panel();
         side.Location = new Point(0, 0);
-        side.Size = new Size(190, 610);
+        side.Size = new Size(100, 674);
         side.BackColor = SIDE;
         Controls.Add(side);
 
@@ -305,64 +310,205 @@ class SettingsForm : Form
         logo.Image = Pal.Logo();
         logo.SizeMode = PictureBoxSizeMode.Zoom;
         logo.BackColor = SIDE;
-        logo.Location = new Point(16, 18);
-        logo.Size = new Size(34, 34);
+        logo.Location = new Point(28, 10);
+        logo.Size = new Size(44, 44);
         side.Controls.Add(logo);
-
-        Label title = new Label();
-        title.Text = "Spotify Overlay";
-        title.Font = new Font("Segoe UI Semibold", 11.5f);
-        title.ForeColor = Color.White;
-        title.BackColor = SIDE;
-        title.Location = new Point(56, 24);
-        title.Size = new Size(130, 26);
-        side.Controls.Add(title);
 
         for (int i = 0; i < TABS; i++)
         {
             NavItem n = new NavItem();
             n.Glyph = NavGlyphs[i];
-            n.Location = new Point(0, 80 + i * 42);
-            n.Size = new Size(190, 40);
+            n.Location = new Point(0, 68 + i * 58);
+            n.Size = new Size(100, 56);
             int idx = i;
             n.Click += delegate { ShowTab(idx); };
             side.Controls.Add(n);
             nav[i] = n;
         }
 
+        Panel top = new Panel();
+        top.Location = new Point(100, 0);
+        top.Size = new Size(960, 64);
+        top.BackColor = SIDE;
+        Controls.Add(top);
+
+        Label title = new Label();
+        title.Text = "SPOTIFY OVERLAY";
+        title.Font = new Font("Segoe UI", 13f, FontStyle.Bold);
+        title.ForeColor = Color.White;
+        title.BackColor = SIDE;
+        title.Location = new Point(22, 9);
+        title.Size = new Size(260, 26);
+        top.Controls.Add(title);
+
+        lSideVer = new Label();
+        lSideVer.ForeColor = Color.FromArgb(120, 120, 140);
+        lSideVer.BackColor = SIDE;
+        lSideVer.Font = new Font("Segoe UI", 8.5f);
+        lSideVer.Location = new Point(24, 36);
+        lSideVer.Size = new Size(200, 18);
+        top.Controls.Add(lSideVer);
+
         lSearch = new Label();
-        lSearch.ForeColor = Color.FromArgb(120, 120, 120);
+        lSearch.ForeColor = Color.FromArgb(130, 130, 150);
         lSearch.BackColor = SIDE;
         lSearch.Font = new Font("Segoe UI", 8.5f);
-        lSearch.Location = new Point(16, 504);
-        lSearch.Size = new Size(160, 16);
-        side.Controls.Add(lSearch);
+        lSearch.TextAlign = ContentAlignment.MiddleRight;
+        lSearch.Location = new Point(280, 22);
+        lSearch.Size = new Size(110, 20);
+        top.Controls.Add(lSearch);
 
         tSearch = new TextBox();
-        tSearch.Location = new Point(14, 522);
-        tSearch.Size = new Size(162, 24);
+        tSearch.Location = new Point(398, 18);
+        tSearch.Size = new Size(200, 28);
         tSearch.BackColor = FIELD;
         tSearch.ForeColor = Color.White;
         tSearch.BorderStyle = BorderStyle.FixedSingle;
-        tSearch.Font = new Font("Segoe UI", 9.5f);
+        tSearch.Font = new Font("Segoe UI", 10f);
         tSearch.TextChanged += delegate { SearchNow(); };
-        side.Controls.Add(tSearch);
+        top.Controls.Add(tSearch);
 
+        bTopGit = new FlatBtn("GitHub", Pal.Card, Color.White);
+        bTopGit.Outline = true;
+        bTopGit.Location = new Point(960 - 12 - 100, 15);
+        bTopGit.Size = new Size(100, 34);
+        bTopGit.Click += delegate { Open(Contact.GitHub); };
+        top.Controls.Add(bTopGit);
 
-        lSideVer = new Label();
-        lSideVer.ForeColor = Color.FromArgb(120, 120, 120);
-        lSideVer.BackColor = SIDE;
-        lSideVer.Font = new Font("Segoe UI", 9f);
-        lSideVer.Location = new Point(20, 575);
-        lSideVer.Size = new Size(160, 20);
-        side.Controls.Add(lSideVer);
+        bTopDisc = new FlatBtn("Discord", Pal.Card, Color.White);
+        bTopDisc.Outline = true;
+        bTopDisc.Location = new Point(960 - 12 - 100 - 8 - 100, 15);
+        bTopDisc.Size = new Size(100, 34);
+        bTopDisc.Click += delegate { Open(Contact.Discord); };
+        bTopDisc.Visible = Contact.HasDiscord;
+        top.Controls.Add(bTopDisc);
+
+        bTopDon = new FlatBtn("", Pal.Card, Pal.Green);
+        bTopDon.Outline = true;
+        bTopDon.Location = new Point(960 - 12 - 100 - 8 - 100 - 8 - 120, 15);
+        bTopDon.Size = new Size(120, 34);
+        bTopDon.Click += delegate { ShowDonate(); };
+        bTopDon.Visible = Contact.HasDonate;
+        top.Controls.Add(bTopDon);
     }
 
-    // Untere Leiste mit Speichern
+    // News-Spalte rechts: die letzten Versionen als Karten, ein gefundenes Update ganz oben
+    void BuildNewsPanel()
+    {
+        Panel np = new Panel();
+        np.Location = new Point(730, 64);
+        np.Size = new Size(330, 610);
+        np.BackColor = SIDE;
+        Controls.Add(np);
+
+        lNewsHead = new Label();
+        lNewsHead.ForeColor = Color.White;
+        lNewsHead.BackColor = SIDE;
+        lNewsHead.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        lNewsHead.Location = new Point(18, 16);
+        lNewsHead.Size = new Size(260, 22);
+        np.Controls.Add(lNewsHead);
+
+        Panel line = new Panel();
+        line.Location = new Point(18, 44);
+        line.Size = new Size(294, 2);
+        line.BackColor = Pal.Green;
+        np.Controls.Add(line);
+
+        newsList = new Panel();
+        newsList.Location = new Point(0, 54);
+        newsList.Size = new Size(330, 556);
+        newsList.BackColor = SIDE;
+        newsList.AutoScroll = true;
+        np.Controls.Add(newsList);
+        RefreshNewsPanel();
+    }
+
+    Panel NewsCard(int y, int h, bool accent)
+    {
+        Panel c = new Panel();
+        c.Location = new Point(18, y);
+        c.Size = new Size(294, h);
+        c.BackColor = Pal.Card;
+        c.Cursor = Cursors.Hand;
+        c.Region = new Region(CardPath(new Rectangle(0, 0, c.Width, c.Height), 12));
+        Color border = accent ? Pal.Green : Pal.Border;
+        c.Paint += delegate(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath gp = CardPath(new Rectangle(1, 1, c.Width - 3, c.Height - 3), 11))
+            using (Pen pn = new Pen(border, 2f))
+                e.Graphics.DrawPath(pn, gp);
+        };
+        c.Click += delegate { ShowNews(); };
+        newsList.Controls.Add(c);
+        return c;
+    }
+
+    Label NewsLabel(Panel c, string text, int x, int y, int w, int h, float size, FontStyle st, Color col)
+    {
+        Label l = new Label();
+        l.Text = text;
+        l.Location = new Point(x, y);
+        l.Size = new Size(w, h);
+        l.Font = new Font("Segoe UI", size, st);
+        l.ForeColor = col;
+        l.BackColor = Pal.Card;
+        l.Cursor = Cursors.Hand;
+        l.Click += delegate { ShowNews(); };
+        c.Controls.Add(l);
+        return l;
+    }
+
+    void RefreshNewsPanel()
+    {
+        if (newsList == null) return;
+        newsList.Controls.Clear();
+        int y = 6;
+        UpdateInfo pu = ov.PendingUpdate;
+        if (pu != null && pu.Ver > Updater.Current)
+        {
+            Panel c = NewsCard(y, 118, true);
+            NewsLabel(c, Lang.T("upd_avail", pu.Ver), 14, 12, 266, 22, 10f, FontStyle.Bold, Pal.Green);
+            NewsLabel(c, Lang.T("news_ask"), 14, 38, 266, 22, 8.5f, FontStyle.Regular, Pal.Dim);
+            FlatBtn ins = new FlatBtn(Lang.T("upd_now"), Pal.Green, Color.Black);
+            ins.Location = new Point(14, 68);
+            ins.Size = new Size(128, 36);
+            ins.Click += delegate { ov.InstallPending(); };
+            c.Controls.Add(ins);
+            FlatBtn later = new FlatBtn(Lang.T("upd_later"), Pal.Field, Color.White);
+            later.Location = new Point(152, 68);
+            later.Size = new Size(128, 36);
+            later.Click += delegate { ov.DismissPending(); UpdatePend(); };
+            c.Controls.Add(later);
+            y += 130;
+        }
+        int shown = 0;
+        foreach (string ver in Changelog.Versions())
+        {
+            if (shown >= 4) break;
+            string txt = Changelog.Section(ver, Lang.Cur);
+            if (txt.Length == 0) continue;
+            string[] bullets = txt.Split(new string[] { "\r\n\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+            int n = Math.Min(3, bullets.Length);
+            int h = 46 + n * 40;
+            Panel c = NewsCard(y, h, false);
+            NewsLabel(c, (Lang.T("news_ver") + " " + ver).ToUpper(), 14, 12, 266, 22, 9.5f, FontStyle.Bold, Pal.Green);
+            for (int k = 0; k < n; k++)
+            {
+                string bl = bullets[k];
+                if (bl.Length > 96) bl = bl.Substring(0, 93) + "...";
+                NewsLabel(c, bl, 14, 40 + k * 40, 266, 38, 8.5f, FontStyle.Regular, Color.FromArgb(200, 200, 215));
+            }
+            y += h + 12;
+            shown++;
+        }
+    }
+
     void BuildBottomBar()
     {
         Panel bar = new Panel();
-        bar.Location = new Point(190, 546);
+        bar.Location = new Point(100, 610);
         bar.Size = new Size(630, 64);
         bar.BackColor = Pal.Side;
         Controls.Add(bar);
@@ -892,6 +1038,7 @@ class SettingsForm : Form
     // Ein gefundenes Update: seine Neuerungen stehen direkt hier, mit Knopf zum Installieren
     void UpdatePend()
     {
+        RefreshNewsPanel();
         UpdateInfo pu = ov.PendingUpdate;
         bool has = pu != null && pu.Ver > Updater.Current;
         lPend.Visible = has;
@@ -1525,8 +1672,11 @@ class SettingsForm : Form
         bPendLater.Text = Lang.T("upd_later");
         bNewsDonate.Text = Lang.T("set_donate");
         lNewsDisc.Text = Lang.T("disclaimer_long");
+        RefreshNewsPanel();
         lSearch.Text = Lang.T("srch_label");
         Text = Lang.T("win_settings");
+        bTopDon.Text = Lang.T("set_donate");
+        if (lNewsHead != null) lNewsHead.Text = Lang.T("news_head").ToUpper();
         bReset.Text = Lang.T("reset_btn");
 
         hUpd.Text = Lang.T("tab_updates");

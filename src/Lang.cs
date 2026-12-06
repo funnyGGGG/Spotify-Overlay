@@ -210,6 +210,10 @@ static class Lang
         A("vol_nologin", "not logged in (log in to Spotify for an exact match)", "nicht angemeldet (für exakte Lautstärke bei Spotify anmelden)");
         A("win_settings", "Spotify Overlay - Settings", "Spotify Overlay - Einstellungen");
         A("news_since", "All news since {0}", "Alles Neue seit {0}");
+        A("news_head", "News", "Neuigkeiten");
+        A("news_ask", "Install the update now or later?", "Das Update jetzt oder später installieren?");
+        A("wn_last_t", "That was it", "Das war's");
+        A("wn_last_x", "All news stay in Settings -> What's new. Have fun!", "Alles Neue steht weiter in den Einstellungen unter Was ist neu. Viel Spaß!");
         // neu in 1.18
         A("set_opacity", "Opacity (lower = more see-through)", "Deckkraft (niedriger = durchsichtiger)");
         A("set_size", "Size", "Größe");

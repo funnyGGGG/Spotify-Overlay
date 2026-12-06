@@ -7,11 +7,11 @@ using System.Windows.Forms;
 // Gemeinsame Farben und Formen fuer alle Fenster: dunkler, moderner Stil mit runden Karten
 static class Pal
 {
-    public static readonly Color Bg = Color.FromArgb(16, 16, 22);
-    public static readonly Color Side = Color.FromArgb(12, 12, 17);
-    public static readonly Color Card = Color.FromArgb(24, 24, 33);
-    public static readonly Color Field = Color.FromArgb(34, 34, 46);
-    public static readonly Color Border = Color.FromArgb(46, 46, 62);
+    public static readonly Color Bg = Color.FromArgb(11, 11, 14);
+    public static readonly Color Side = Color.FromArgb(7, 7, 9);
+    public static readonly Color Card = Color.FromArgb(20, 20, 26);
+    public static readonly Color Field = Color.FromArgb(30, 30, 40);
+    public static readonly Color Border = Color.FromArgb(40, 40, 52);
     public static readonly Color Dim = Color.FromArgb(150, 150, 170);
     public static readonly Color Green = Color.FromArgb(29, 185, 84);
 
@@ -51,6 +51,7 @@ static class Pal
 class FlatBtn : Button
 {
     bool hov, down;
+    public bool Outline;      // Knopf mit Rand und ganz runden Enden (wie im Launcher oben rechts)
 
     public FlatBtn(string text, Color bg, Color fg)
     {
@@ -83,9 +84,12 @@ class FlatBtn : Button
         if (!Enabled) fill = ControlPaint.Dark(fill, 0.3f);
         else if (down) fill = ControlPaint.Dark(fill, 0.1f);
         else if (hov) fill = ControlPaint.Light(fill, 0.25f);
-        using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), 9))
-        using (SolidBrush b = new SolidBrush(fill))
-            g.FillPath(b, gp);
+        using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), Outline ? Math.Max(9, Height / 2 - 1) : 9))
+        {
+            using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, gp);
+            if (Outline)
+                using (Pen pn = new Pen(hov ? Pal.Green : Color.FromArgb(70, 70, 86), 2f)) g.DrawPath(pn, gp);
+        }
         using (StringFormat sf = new StringFormat())
         using (SolidBrush t = new SolidBrush(Enabled ? ForeColor : Color.FromArgb(120, 120, 130)))
         {
@@ -317,24 +321,30 @@ class NavItem : Control
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Pal.Side);
         if (sel || hover)
-            using (GraphicsPath gp = Pal.Round(new Rectangle(8, 2, Width - 16, Height - 5), 9))
-            using (SolidBrush pb = new SolidBrush(sel ? Color.FromArgb(32, 32, 46) : Color.FromArgb(21, 21, 30)))
-                g.FillPath(pb, gp);
-        if (sel)
-            using (SolidBrush ab = new SolidBrush(Pal.Green))
-                g.FillRectangle(ab, 11, 11, 3, Height - 22);
+            using (GraphicsPath gp = Pal.Round(new Rectangle(8, 3, Width - 17, Height - 7), 12))
+            {
+                using (SolidBrush pb = new SolidBrush(sel ? Color.FromArgb(26, 26, 34) : Color.FromArgb(15, 15, 20))) g.FillPath(pb, gp);
+                if (sel)
+                    using (Pen pn = new Pen(Pal.Green, 2f)) g.DrawPath(pn, gp);
+            }
         bool icon = Glyph.Length > 0 && HasSymbols();
         using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
-        using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(160, 160, 180)))
+        using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(150, 150, 170)))
         {
+            sf.Alignment = StringAlignment.Center;
             sf.LineAlignment = StringAlignment.Center;
+            sf.Trimming = StringTrimming.EllipsisCharacter;
             if (icon)
             {
-                using (Font gf = new Font("Segoe MDL2 Assets", 12f))
-                using (SolidBrush gb = new SolidBrush(sel ? Pal.Green : Color.FromArgb(130, 130, 150)))
-                    g.DrawString(Glyph, gf, gb, new RectangleF(20, 0, 30, Height), sf);
+                using (Font gf = new Font("Segoe MDL2 Assets", 16f))
+                using (SolidBrush gb = new SolidBrush(sel ? Pal.Green : Color.FromArgb(125, 125, 148)))
+                    g.DrawString(Glyph, gf, gb, new RectangleF(0, 4, Width, 30), sf);
+                using (Font lf = new Font("Segoe UI", 6.75f, FontStyle.Bold))
+                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 34, Width - 4, 16), sf);
             }
-            g.DrawString(Text, Font, t, new RectangleF(icon ? 54 : 24, 0, Width - (icon ? 58 : 28), Height), sf);
+            else
+                using (Font lf = new Font("Segoe UI", 8f, FontStyle.Bold))
+                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 0, Width - 4, Height), sf);
         }
     }
 }

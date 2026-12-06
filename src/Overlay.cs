@@ -1118,8 +1118,28 @@ class Overlay : Form
     // Nach einem Update: die Einstellungen oeffnen, direkt auf der Seite "Was ist neu"
     public void ShowWhatsNew(string since)
     {
-        OpenSettings();
-        if (settings != null && !settings.IsDisposed) settings.ShowNews(since);
+        // Tour: eine Seite pro Neuerung seit der letzten Version, am Ende oeffnen sich die Einstellungen auf "Was ist neu"
+        List<string[]> tour = new List<string[]>();
+        Version sv, cv;
+        bool ok = Version.TryParse(since, out sv) && Version.TryParse(App.Version, out cv);
+        foreach (string v in Changelog.Versions())
+        {
+            Version vv;
+            if (!ok || !Version.TryParse(v, out vv) || vv <= sv) continue;
+            foreach (string b in Changelog.Section(v, Lang.Cur).Split(new string[] { "\r\n\r\n" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string t = b.StartsWith("\u2022 ") ? b.Substring(2) : b;
+                tour.Add(new string[] { Lang.T("wn_head", v), t });
+            }
+        }
+        tour.Add(new string[] { Lang.T("wn_last_t"), Lang.T("wn_last_x") });
+        WelcomeForm w = new WelcomeForm(tour);
+        w.OnDone = delegate
+        {
+            OpenSettings();
+            if (settings != null && !settings.IsDisposed) settings.ShowNews(since);
+        };
+        w.Show();
     }
 
     UpdateInfo pendingUpdate = null;
