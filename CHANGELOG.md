@@ -5,8 +5,10 @@
 - **DE:** Neues Aussehen für Einstellungen, Update-Fenster und Installer: moderner dunkler Stil mit runden Karten, runden Knöpfen und einer Seitenleiste mit Symbolen.
 - **EN:** New layout inspired by game launchers, in black: a slim icon bar with labels on the left, a top bar with search and round Discord, GitHub and Donate buttons, and a News column on the right with the latest versions.
 - **DE:** Neues Layout nach Vorbild von Spiele-Launchern, in Schwarz: eine schmale Symbol-Leiste mit Beschriftung links, eine Kopfleiste mit Suche und runden Knöpfen für Discord, GitHub und Spenden und rechts eine News-Spalte mit den letzten Versionen.
-- **EN:** After an update a short tutorial shows every new thing, one page each, and then opens the settings on "What's new".
-- **DE:** Nach einem Update zeigt ein kurzes Tutorial jede Neuerung, eine Seite pro Punkt, und öffnet danach die Einstellungen auf "Was ist neu".
+- **EN:** Guided tour: after an update the settings open on "What's new" and a tour jumps to every new thing, highlights it and explains it. The Tour button at the top starts it any time.
+- **DE:** Geführte Tour: Nach einem Update öffnen sich die Einstellungen auf "Was ist neu", und eine Tour springt zu jeder Neuerung, markiert sie und erklärt sie. Der Knopf Tour oben startet sie jederzeit.
+- **EN:** The settings window has its own title bar like a game launcher, raised round buttons, a glowing tile for the active tab and a soft glow in the background.
+- **DE:** Das Einstellungsfenster hat eine eigene Fensterleiste wie ein Spiele-Launcher, erhabene runde Knöpfe, eine leuchtende Kachel für den aktiven Tab und einen weichen Schein im Hintergrund.
 - **EN:** Updates are never installed by themselves anymore. On start the settings open on "What's new" and ask: Install now or Later.
 - **DE:** Updates werden nie mehr von selbst installiert. Beim Start öffnen sich die Einstellungen auf "Was ist neu" und fragen: Jetzt installieren oder Später.
 - **EN:** After an update the settings jump straight to what is new since your last version.
