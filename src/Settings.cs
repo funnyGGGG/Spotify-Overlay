@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
@@ -34,7 +35,29 @@ class SettingsForm : Form
     List<Point> movedL = new List<Point>();
     List<Control> searchTemp = new List<Control>();
     FlatBtn bReset;
-    FlatBtn bTopGit, bTopDisc, bTopDon;
+    FlatBtn bTopGit, bTopDisc, bTopDon, bTopTour;
+
+    [DllImport("user32.dll")]
+    static extern bool ReleaseCapture();
+    [DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")]
+    static extern IntPtr SendMessageText(IntPtr h, int msg, IntPtr w, string l);
+
+    // Fenster an der Kopfleiste ziehen
+    void DragWindow(object sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        ReleaseCapture();
+        SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero);   // WM_NCLBUTTONDOWN, HTCAPTION
+    }
+
+    // Grauer Hinweistext im leeren Suchfeld
+    void SetCue()
+    {
+        try { SendMessageText(tSearch.Handle, 0x1501, (IntPtr)1, lSearch.Text); }
+        catch { }
+    }
     Panel newsList;
     Label lNewsHead;
     Label hSafe, lSafeInfo, gSafe, lBlock, lSafeHint, hNews, lPend, lNewsVer, lNewsDisc;
@@ -116,9 +139,7 @@ class SettingsForm : Form
     public SettingsForm(Overlay overlay)
     {
         ov = overlay;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
+        FormBorderStyle = FormBorderStyle.None;   // eigene Fensterleiste wie bei Spiele-Launchern
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1060, 674);
         BackColor = BG;
@@ -211,6 +232,8 @@ class SettingsForm : Form
     // Jede Gruppe bekommt eine eigene runde Karte (etwas hellerer Hintergrund). Die Bedienelemente der Gruppe wandern hinein.
     void StyleCards(Panel p)
     {
+        foreach (Control lc in p.Controls)
+            if (lc is Label) lc.BackColor = Color.Transparent;   // zeigt den leuchtenden Seitenhintergrund
         List<Control> gs = new List<Control>();
         foreach (Control c in p.Controls)
             if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
@@ -256,9 +279,26 @@ class SettingsForm : Form
     }
 
     // Jede Gruppe bekommt einen feinen abgerundeten Rahmen: die Seiten wirken geordneter
+    static void Glow(Graphics g, Rectangle r, Color c)
+    {
+        using (GraphicsPath gp = new GraphicsPath())
+        {
+            gp.AddEllipse(r);
+            using (PathGradientBrush pg = new PathGradientBrush(gp))
+            {
+                pg.CenterColor = c;
+                pg.SurroundColors = new Color[] { Color.FromArgb(0, c.R, c.G, c.B) };
+                g.FillPath(pg, gp);
+            }
+        }
+    }
+
     void PagePaint(object sender, PaintEventArgs e)
     {
         Panel p = (Panel)sender;
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        Glow(e.Graphics, new Rectangle(p.Width - 360, -170, 560, 380), Color.FromArgb(46, 29, 185, 84));
+        Glow(e.Graphics, new Rectangle(-200, p.Height - 150, 520, 320), Color.FromArgb(34, 40, 120, 200));
         List<Control> gs = new List<Control>();
         foreach (Control c in p.Controls)
             if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
@@ -354,30 +394,29 @@ class SettingsForm : Form
         lSearch.BackColor = SIDE;
         lSearch.Font = new Font("Segoe UI", 8.5f);
         lSearch.TextAlign = ContentAlignment.MiddleRight;
-        lSearch.Location = new Point(280, 22);
-        lSearch.Size = new Size(110, 20);
-        top.Controls.Add(lSearch);
+        lSearch.Size = new Size(110, 20);   // nur fuer den Hinweistext im Suchfeld
 
         tSearch = new TextBox();
-        tSearch.Location = new Point(398, 18);
-        tSearch.Size = new Size(200, 28);
+        tSearch.Location = new Point(250, 18);
+        tSearch.Size = new Size(190, 28);
         tSearch.BackColor = FIELD;
         tSearch.ForeColor = Color.White;
         tSearch.BorderStyle = BorderStyle.FixedSingle;
         tSearch.Font = new Font("Segoe UI", 10f);
         tSearch.TextChanged += delegate { SearchNow(); };
+        tSearch.HandleCreated += delegate { SetCue(); };
         top.Controls.Add(tSearch);
 
         bTopGit = new FlatBtn("GitHub", Pal.Card, Color.White);
         bTopGit.Outline = true;
-        bTopGit.Location = new Point(960 - 12 - 100, 15);
+        bTopGit.Location = new Point(776, 15);
         bTopGit.Size = new Size(100, 34);
         bTopGit.Click += delegate { Open(Contact.GitHub); };
         top.Controls.Add(bTopGit);
 
         bTopDisc = new FlatBtn("Discord", Pal.Card, Color.White);
         bTopDisc.Outline = true;
-        bTopDisc.Location = new Point(960 - 12 - 100 - 8 - 100, 15);
+        bTopDisc.Location = new Point(668, 15);
         bTopDisc.Size = new Size(100, 34);
         bTopDisc.Click += delegate { Open(Contact.Discord); };
         bTopDisc.Visible = Contact.HasDiscord;
@@ -385,11 +424,40 @@ class SettingsForm : Form
 
         bTopDon = new FlatBtn("", Pal.Card, Pal.Green);
         bTopDon.Outline = true;
-        bTopDon.Location = new Point(960 - 12 - 100 - 8 - 100 - 8 - 120, 15);
+        bTopDon.Location = new Point(540, 15);
         bTopDon.Size = new Size(120, 34);
         bTopDon.Click += delegate { ShowDonate(); };
         bTopDon.Visible = Contact.HasDonate;
         top.Controls.Add(bTopDon);
+
+        bTopTour = new FlatBtn("", Pal.Card, Color.White);
+        bTopTour.Outline = true;
+        bTopTour.Location = new Point(448, 15);
+        bTopTour.Size = new Size(84, 34);
+        bTopTour.Click += delegate { StartTour("0.0"); };
+        top.Controls.Add(bTopTour);
+
+        // Fenster-Knoepfe rechts oben
+        bool sym = NavItem.HasSymbols();
+        FlatBtn bMin = new FlatBtn(sym ? "\uE921" : "_", SIDE, Color.FromArgb(170, 170, 190));
+        bMin.Plain = true;
+        bMin.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font("Segoe UI", 10f, FontStyle.Bold);
+        bMin.Location = new Point(960 - 90, 14);
+        bMin.Size = new Size(38, 34);
+        bMin.Click += delegate { WindowState = FormWindowState.Minimized; };
+        top.Controls.Add(bMin);
+        FlatBtn bClose = new FlatBtn(sym ? "\uE8BB" : "X", SIDE, Color.FromArgb(170, 170, 190));
+        bClose.Plain = true;
+        bClose.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font("Segoe UI", 10f, FontStyle.Bold);
+        bClose.Location = new Point(960 - 48, 14);
+        bClose.Size = new Size(38, 34);
+        bClose.Click += delegate { Close(); };
+        top.Controls.Add(bClose);
+
+        top.MouseDown += DragWindow;
+        title.MouseDown += DragWindow;
+        lSideVer.MouseDown += DragWindow;
+        logo.MouseDown += DragWindow;
     }
 
     // News-Spalte rechts: die letzten Versionen als Karten, ein gefundenes Update ganz oben
@@ -925,6 +993,182 @@ class SettingsForm : Form
         gDesBtn = Group(p, 404);
         tShuf = Tog(p, 436);
         lShufHint = Lbl(p, 36, 466, 560, 64, 9f, DIM, FontStyle.Regular);
+    }
+
+    // ---------- Gefuehrte Tour: zeigt Schritt fuer Schritt, was neu ist, und springt zu jeder Stelle ----------
+    class TourStep
+    {
+        public Version Since;
+        public int Tab;
+        public Control Target;
+        public string Key;
+    }
+
+    List<TourStep> tourSteps = new List<TourStep>();
+    int tourIdx = 0;
+    Panel[] tourFrame = null;
+    Panel tourCard;
+    Label tourTitle, tourText, tourCount;
+    FlatBtn tourBack, tourNext, tourEnd;
+
+    static void TourAdd(List<TourStep> l, string since, int tab, Control target, string key)
+    {
+        if (target == null) return;
+        TourStep st = new TourStep();
+        st.Since = new Version(since);
+        st.Tab = tab;
+        st.Target = target;
+        st.Key = key;
+        l.Add(st);
+    }
+
+    // since = Version, von der aus aktualisiert wurde ("0.0" zeigt alles)
+    public void StartTour(string since)
+    {
+        Version sv;
+        if (!Version.TryParse(since ?? "", out sv)) sv = new Version(0, 0);
+        List<TourStep> all = new List<TourStep>();
+        TourAdd(all, "2.3", 0, tSearch, "search");
+        TourAdd(all, "2.3", 0, newsList != null ? newsList.Parent : null, "news");
+        TourAdd(all, "2.3", 8, cbNews, "archive");
+        TourAdd(all, "2.2", 4, tSafe, "safe");
+        TourAdd(all, "2.2", 7, bShareCode, "share");
+        TourAdd(all, "2.2", 7, bRollLoad, "roll");
+        TourAdd(all, "2.2", 2, tCap, "capture");
+        TourAdd(all, "2.1", 0, bReset, "reset");
+        TourAdd(all, "2.1", 6, tShuf, "shuf");
+        TourAdd(all, "2.1", 2, bVolTest, "voltest");
+        TourAdd(all, "2.0", 5, bProfAdd, "profiles");
+        TourAdd(all, "2.0", 3, tStrWeb, "obs");
+        TourAdd(all, "2.0", 0, tFollow, "follow");
+        tourSteps = new List<TourStep>();
+        foreach (TourStep t in all)
+            if (t.Since > sv) tourSteps.Add(t);
+        if (tourSteps.Count == 0) return;
+        BuildTourUi();
+        TourGo(0, 1);
+    }
+
+    void BuildTourUi()
+    {
+        if (tourFrame != null) return;
+        tourFrame = new Panel[4];
+        for (int i = 0; i < 4; i++)
+        {
+            tourFrame[i] = new Panel();
+            tourFrame[i].BackColor = Pal.Green;
+            tourFrame[i].Visible = false;
+            Controls.Add(tourFrame[i]);
+        }
+        tourCard = new Panel();
+        tourCard.Size = new Size(350, 160);
+        tourCard.BackColor = Pal.Card;
+        tourCard.Region = new Region(CardPath(new Rectangle(0, 0, 350, 160), 14));
+        tourCard.Paint += delegate(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath gp = CardPath(new Rectangle(1, 1, 347, 157), 13))
+            using (Pen pn = new Pen(Pal.Green, 2f))
+                e.Graphics.DrawPath(pn, gp);
+        };
+        tourCard.Visible = false;
+        Controls.Add(tourCard);
+
+        tourTitle = new Label();
+        tourTitle.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+        tourTitle.ForeColor = Color.White;
+        tourTitle.BackColor = Pal.Card;
+        tourTitle.Location = new Point(18, 14);
+        tourTitle.Size = new Size(280, 24);
+        tourCard.Controls.Add(tourTitle);
+
+        tourText = new Label();
+        tourText.Font = new Font("Segoe UI", 9.5f);
+        tourText.ForeColor = Color.FromArgb(205, 205, 220);
+        tourText.BackColor = Pal.Card;
+        tourText.Location = new Point(18, 46);
+        tourText.Size = new Size(314, 64);
+        tourCard.Controls.Add(tourText);
+
+        tourCount = new Label();
+        tourCount.Font = new Font("Segoe UI", 8.5f);
+        tourCount.ForeColor = Pal.Dim;
+        tourCount.BackColor = Pal.Card;
+        tourCount.Location = new Point(18, 126);
+        tourCount.Size = new Size(90, 22);
+        tourCard.Controls.Add(tourCount);
+
+        tourEnd = new FlatBtn("X", Pal.Card, Pal.Dim);
+        tourEnd.Plain = true;
+        tourEnd.Location = new Point(312, 8);
+        tourEnd.Size = new Size(30, 28);
+        tourEnd.Click += delegate { TourEnd(); };
+        tourCard.Controls.Add(tourEnd);
+
+        tourBack = new FlatBtn(Lang.T("tr_back"), Pal.Field, Color.White);
+        tourBack.Location = new Point(138, 114);
+        tourBack.Size = new Size(94, 36);
+        tourBack.Click += delegate { if (tourIdx > 0) TourGo(tourIdx - 1, -1); };
+        tourCard.Controls.Add(tourBack);
+
+        tourNext = new FlatBtn(Lang.T("tr_next"), Pal.Green, Color.Black);
+        tourNext.Location = new Point(240, 114);
+        tourNext.Size = new Size(100, 36);
+        tourNext.Click += delegate { TourGo(tourIdx + 1, 1); };
+        tourCard.Controls.Add(tourNext);
+    }
+
+    void TourGo(int idx, int dir)
+    {
+        while (idx >= 0 && idx < tourSteps.Count)
+        {
+            TourStep st = tourSteps[idx];
+            ShowTab(st.Tab);
+            if (st.Target.Visible && st.Target.Width > 0)
+            {
+                tourIdx = idx;
+                TourPlace(st);
+                return;
+            }
+            idx += dir;
+        }
+        TourEnd();
+    }
+
+    void TourPlace(TourStep st)
+    {
+        Control t = st.Target;
+        Rectangle r = RectangleToClient(t.RectangleToScreen(new Rectangle(0, 0, t.Width, t.Height)));
+        r.Inflate(6, 6);
+        tourFrame[0].SetBounds(r.X, r.Y, r.Width, 3);
+        tourFrame[1].SetBounds(r.X, r.Bottom - 3, r.Width, 3);
+        tourFrame[2].SetBounds(r.X, r.Y, 3, r.Height);
+        tourFrame[3].SetBounds(r.Right - 3, r.Y, 3, r.Height);
+        foreach (Panel f in tourFrame) { f.Visible = true; f.BringToFront(); }
+        int cx = Math.Max(108, Math.Min(r.X, ClientSize.Width - tourCard.Width - 16));
+        int cy = r.Bottom + 14;
+        if (cy + tourCard.Height > ClientSize.Height - 8) cy = r.Y - tourCard.Height - 14;
+        if (cy < 70)
+        {
+            cy = 80;
+            cx = r.Right + 16 > ClientSize.Width - tourCard.Width - 16 ? 108 : r.Right + 16;
+        }
+        tourCard.Location = new Point(cx, cy);
+        tourTitle.Text = Lang.T("tr_" + st.Key + "_t");
+        tourText.Text = Lang.T("tr_" + st.Key + "_x");
+        tourCount.Text = Lang.T("tr_count", tourIdx + 1, tourSteps.Count);
+        tourNext.Text = tourIdx + 1 >= tourSteps.Count ? Lang.T("tr_done") : Lang.T("tr_next");
+        tourBack.Text = Lang.T("tr_back");
+        tourBack.Visible = tourIdx > 0;
+        tourCard.Visible = true;
+        tourCard.BringToFront();
+    }
+
+    void TourEnd()
+    {
+        if (tourFrame != null)
+            foreach (Panel f in tourFrame) f.Visible = false;
+        if (tourCard != null) tourCard.Visible = false;
     }
 
     // Stream-sicher: Songs von einer Liste im Stream nicht zeigen
@@ -1676,6 +1920,8 @@ class SettingsForm : Form
         lSearch.Text = Lang.T("srch_label");
         Text = Lang.T("win_settings");
         bTopDon.Text = Lang.T("set_donate");
+        bTopTour.Text = Lang.T("tr_btn");
+        if (tSearch.IsHandleCreated) SetCue();
         if (lNewsHead != null) lNewsHead.Text = Lang.T("news_head").ToUpper();
         bReset.Text = Lang.T("reset_btn");
 

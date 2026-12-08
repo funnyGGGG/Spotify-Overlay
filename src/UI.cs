@@ -52,6 +52,7 @@ class FlatBtn : Button
 {
     bool hov, down;
     public bool Outline;      // Knopf mit Rand und ganz runden Enden (wie im Launcher oben rechts)
+    public bool Plain;        // ohne Rahmen und Schatten, nur beim Drueberfahren hell (Fenster-Knoepfe)
 
     public FlatBtn(string text, Color bg, Color fg)
     {
@@ -84,11 +85,29 @@ class FlatBtn : Button
         if (!Enabled) fill = ControlPaint.Dark(fill, 0.3f);
         else if (down) fill = ControlPaint.Dark(fill, 0.1f);
         else if (hov) fill = ControlPaint.Light(fill, 0.25f);
-        using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), Outline ? Math.Max(9, Height / 2 - 1) : 9))
+        if (Plain)
         {
-            using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, gp);
-            if (Outline)
-                using (Pen pn = new Pen(hov ? Pal.Green : Color.FromArgb(70, 70, 86), 2f)) g.DrawPath(pn, gp);
+            if (hov || down)
+                using (GraphicsPath pp0 = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), 8))
+                using (SolidBrush pb0 = new SolidBrush(ControlPaint.Light(fill, 0.5f)))
+                    g.FillPath(pb0, pp0);
+        }
+        else
+        {
+            // erhabener Knopf mit Schatten an der Unterkante, der sich beim Klicken eindrueckt
+            int rad = Outline ? Math.Max(9, (Height - 4) / 2) : 9;
+            Rectangle face = new Rectangle(0, down ? 2 : 0, Width - 1, Height - 4);
+            Rectangle shadow = new Rectangle(0, 3, Width - 1, Height - 4);
+            using (GraphicsPath sp = Pal.Round(shadow, rad))
+            using (SolidBrush sb = new SolidBrush(ControlPaint.Dark(fill, 0.45f)))
+                g.FillPath(sb, sp);
+            using (GraphicsPath gp = Pal.Round(face, rad))
+            {
+                using (LinearGradientBrush lg = new LinearGradientBrush(face, ControlPaint.Light(fill, 0.18f), fill, 90f))
+                    g.FillPath(lg, gp);
+                using (Pen pn = new Pen(Outline ? (hov ? Pal.Green : Color.FromArgb(76, 76, 94)) : ControlPaint.Light(fill, 0.35f), Outline ? 2f : 1f))
+                    g.DrawPath(pn, gp);
+            }
         }
         using (StringFormat sf = new StringFormat())
         using (SolidBrush t = new SolidBrush(Enabled ? ForeColor : Color.FromArgb(120, 120, 130)))
@@ -97,7 +116,7 @@ class FlatBtn : Button
             sf.LineAlignment = StringAlignment.Center;
             sf.Trimming = StringTrimming.EllipsisCharacter;
             sf.FormatFlags = StringFormatFlags.NoWrap;
-            g.DrawString(Text, Font, t, new RectangleF(4, 0, Width - 8, Height), sf);
+            g.DrawString(Text, Font, t, new RectangleF(4, (!Plain && down) ? 2 : 0, Width - 8, Plain ? Height : Height - 4), sf);
         }
     }
 }
@@ -285,7 +304,7 @@ class NavItem : Control
 
     public string Glyph = "";
 
-    static bool HasSymbols()
+    public static bool HasSymbols()
     {
         if (mdl2 < 0)
         {
@@ -320,13 +339,29 @@ class NavItem : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Pal.Side);
-        if (sel || hover)
-            using (GraphicsPath gp = Pal.Round(new Rectangle(8, 3, Width - 17, Height - 7), 12))
+        Rectangle r = new Rectangle(10, 4, Width - 21, Height - 11);
+        if (sel)
+        {
+            // leuchtende, erhabene Kachel fuer den aktiven Tab
+            for (int i = 3; i >= 1; i--)
+                using (GraphicsPath gg = Pal.Round(new Rectangle(r.X - i * 2, r.Y - i * 2, r.Width + i * 4, r.Height + i * 4), 12 + i * 2))
+                using (SolidBrush gb = new SolidBrush(Color.FromArgb(24 - i * 6, Pal.Green)))
+                    g.FillPath(gb, gg);
+            using (GraphicsPath sp = Pal.Round(new Rectangle(r.X, r.Y + 3, r.Width, r.Height), 12))
+            using (SolidBrush sb = new SolidBrush(Color.FromArgb(14, 104, 48)))
+                g.FillPath(sb, sp);
+            using (GraphicsPath fp = Pal.Round(r, 12))
             {
-                using (SolidBrush pb = new SolidBrush(sel ? Color.FromArgb(26, 26, 34) : Color.FromArgb(15, 15, 20))) g.FillPath(pb, gp);
-                if (sel)
-                    using (Pen pn = new Pen(Pal.Green, 2f)) g.DrawPath(pn, gp);
+                using (LinearGradientBrush lg = new LinearGradientBrush(r, Color.FromArgb(52, 214, 112), Color.FromArgb(22, 160, 74), 90f))
+                    g.FillPath(lg, fp);
+                using (Pen pn = new Pen(Color.FromArgb(130, 238, 168), 1f))
+                    g.DrawPath(pn, fp);
             }
+        }
+        else if (hover)
+            using (GraphicsPath hp = Pal.Round(r, 12))
+            using (SolidBrush hb = new SolidBrush(Color.FromArgb(22, 22, 30)))
+                g.FillPath(hb, hp);
         bool icon = Glyph.Length > 0 && HasSymbols();
         using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
         using (SolidBrush t = new SolidBrush(sel ? Color.White : Color.FromArgb(150, 150, 170)))
@@ -337,10 +372,10 @@ class NavItem : Control
             if (icon)
             {
                 using (Font gf = new Font("Segoe MDL2 Assets", 16f))
-                using (SolidBrush gb = new SolidBrush(sel ? Pal.Green : Color.FromArgb(125, 125, 148)))
-                    g.DrawString(Glyph, gf, gb, new RectangleF(0, 4, Width, 30), sf);
+                using (SolidBrush gb2 = new SolidBrush(sel ? Color.White : Color.FromArgb(125, 125, 148)))
+                    g.DrawString(Glyph, gf, gb2, new RectangleF(0, 5, Width, 30), sf);
                 using (Font lf = new Font("Segoe UI", 6.75f, FontStyle.Bold))
-                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 34, Width - 4, 16), sf);
+                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 34, Width - 4, 15), sf);
             }
             else
                 using (Font lf = new Font("Segoe UI", 8f, FontStyle.Bold))
