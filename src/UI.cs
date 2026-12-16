@@ -7,12 +7,12 @@ using System.Windows.Forms;
 // Gemeinsame Farben und Formen fuer alle Fenster: dunkler, moderner Stil mit runden Karten
 static class Pal
 {
-    public static readonly Color Bg = Color.FromArgb(11, 11, 14);
-    public static readonly Color Side = Color.FromArgb(7, 7, 9);
-    public static readonly Color Card = Color.FromArgb(20, 20, 26);
-    public static readonly Color Field = Color.FromArgb(30, 30, 40);
-    public static readonly Color Border = Color.FromArgb(40, 40, 52);
-    public static readonly Color Dim = Color.FromArgb(150, 150, 170);
+    public static readonly Color Bg = Color.FromArgb(13, 13, 13);
+    public static readonly Color Side = Color.FromArgb(8, 8, 8);
+    public static readonly Color Card = Color.FromArgb(22, 22, 22);
+    public static readonly Color Field = Color.FromArgb(34, 34, 34);
+    public static readonly Color Border = Color.FromArgb(42, 42, 42);
+    public static readonly Color Dim = Color.FromArgb(150, 150, 150);
     public static readonly Color Green = Color.FromArgb(29, 185, 84);
 
     static Image logo;
@@ -32,6 +32,29 @@ static class Pal
             catch { }
         }
         return logo;
+    }
+
+    // Eigene Schrift: Bahnschrift (Windows 10), sonst Segoe UI. Wirkt wie die Schrift eines Spiele-Launchers.
+    static string fam;
+    public static string Family
+    {
+        get
+        {
+            if (fam == null)
+            {
+                fam = "Segoe UI";
+                try
+                {
+                    foreach (FontFamily ff in FontFamily.Families)
+                    {
+                        if (ff.Name == "Bahnschrift SemiBold") { fam = ff.Name; break; }
+                        if (ff.Name == "Bahnschrift") fam = ff.Name;
+                    }
+                }
+                catch { }
+            }
+            return fam;
+        }
     }
 
     public static GraphicsPath Round(Rectangle r, int d)
@@ -62,7 +85,7 @@ class FlatBtn : Button
         ForeColor = fg;
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
-        Font = new Font("Segoe UI Semibold", 10f);
+        Font = new Font(Pal.Family, 10f);
         Cursor = Cursors.Hand;
         TabStop = false;
         Size = new Size(130, 36);
@@ -103,10 +126,9 @@ class FlatBtn : Button
                 g.FillPath(sb, sp);
             using (GraphicsPath gp = Pal.Round(face, rad))
             {
-                using (LinearGradientBrush lg = new LinearGradientBrush(face, ControlPaint.Light(fill, 0.18f), fill, 90f))
-                    g.FillPath(lg, gp);
-                using (Pen pn = new Pen(Outline ? (hov ? Pal.Green : Color.FromArgb(76, 76, 94)) : ControlPaint.Light(fill, 0.35f), Outline ? 2f : 1f))
-                    g.DrawPath(pn, gp);
+                using (SolidBrush fb = new SolidBrush(fill)) g.FillPath(fb, gp);
+                if (Outline)
+                    using (Pen pn = new Pen(hov ? Pal.Green : Color.FromArgb(70, 70, 70), 1.5f)) g.DrawPath(pn, gp);
             }
         }
         using (StringFormat sf = new StringFormat())
@@ -203,7 +225,7 @@ class Toggle : Control
         Cursor = Cursors.Hand;
         Height = 26;
         ForeColor = Color.White;
-        Font = new Font("Segoe UI", 10f);
+        Font = new Font(Pal.Family, 10f);
     }
 
     protected override void OnClick(EventArgs e)
@@ -326,7 +348,7 @@ class NavItem : Control
         SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
         Cursor = Cursors.Hand;
         Height = 40;
-        Font = new Font("Segoe UI", 10.5f);
+        Font = new Font(Pal.Family, 10.5f);
     }
 
     protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
@@ -342,25 +364,17 @@ class NavItem : Control
         Rectangle r = new Rectangle(10, 4, Width - 21, Height - 11);
         if (sel)
         {
-            // leuchtende, erhabene Kachel fuer den aktiven Tab
-            for (int i = 3; i >= 1; i--)
-                using (GraphicsPath gg = Pal.Round(new Rectangle(r.X - i * 2, r.Y - i * 2, r.Width + i * 4, r.Height + i * 4), 12 + i * 2))
-                using (SolidBrush gb = new SolidBrush(Color.FromArgb(24 - i * 6, Pal.Green)))
-                    g.FillPath(gb, gg);
+            // aktiver Tab: kraeftige gruene Kachel mit dunklerer Unterkante (flach, ohne Leuchten)
             using (GraphicsPath sp = Pal.Round(new Rectangle(r.X, r.Y + 3, r.Width, r.Height), 12))
-            using (SolidBrush sb = new SolidBrush(Color.FromArgb(14, 104, 48)))
+            using (SolidBrush sb = new SolidBrush(Color.FromArgb(16, 112, 52)))
                 g.FillPath(sb, sp);
             using (GraphicsPath fp = Pal.Round(r, 12))
-            {
-                using (LinearGradientBrush lg = new LinearGradientBrush(r, Color.FromArgb(52, 214, 112), Color.FromArgb(22, 160, 74), 90f))
-                    g.FillPath(lg, fp);
-                using (Pen pn = new Pen(Color.FromArgb(130, 238, 168), 1f))
-                    g.DrawPath(pn, fp);
-            }
+            using (SolidBrush fb = new SolidBrush(Pal.Green))
+                g.FillPath(fb, fp);
         }
         else if (hover)
             using (GraphicsPath hp = Pal.Round(r, 12))
-            using (SolidBrush hb = new SolidBrush(Color.FromArgb(22, 22, 30)))
+            using (SolidBrush hb = new SolidBrush(Color.FromArgb(26, 26, 26)))
                 g.FillPath(hb, hp);
         bool icon = Glyph.Length > 0 && HasSymbols();
         using (StringFormat sf = new StringFormat(StringFormatFlags.NoWrap))
@@ -374,11 +388,11 @@ class NavItem : Control
                 using (Font gf = new Font("Segoe MDL2 Assets", 16f))
                 using (SolidBrush gb2 = new SolidBrush(sel ? Color.White : Color.FromArgb(125, 125, 148)))
                     g.DrawString(Glyph, gf, gb2, new RectangleF(0, 5, Width, 30), sf);
-                using (Font lf = new Font("Segoe UI", 6.75f, FontStyle.Bold))
+                using (Font lf = new Font(Pal.Family, 6.75f, FontStyle.Bold))
                     g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 34, Width - 4, 15), sf);
             }
             else
-                using (Font lf = new Font("Segoe UI", 8f, FontStyle.Bold))
+                using (Font lf = new Font(Pal.Family, 8f, FontStyle.Bold))
                     g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 0, Width - 4, Height), sf);
         }
     }

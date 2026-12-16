@@ -28,7 +28,7 @@ class DonateForm : Form
         head.Text = Lang.T("donate_head");
         head.ForeColor = GREEN;
         head.BackColor = BG;
-        head.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
+        head.Font = new Font(Pal.Family, 14f, FontStyle.Bold);
         head.Location = new Point(24, y);
         head.Size = new Size(w - 48, 30);
         Controls.Add(head);
@@ -38,7 +38,7 @@ class DonateForm : Form
         info.Text = Lang.T("donate_text");
         info.ForeColor = Color.FromArgb(190, 190, 190);
         info.BackColor = BG;
-        info.Font = new Font("Segoe UI", 9.5f);
+        info.Font = new Font(Pal.Family, 9.5f);
         info.Location = new Point(24, y);
         info.Size = new Size(w - 48, 58);
         Controls.Add(info);

@@ -144,7 +144,7 @@ class SettingsForm : Form
         ClientSize = new Size(1060, 674);
         BackColor = BG;
         ForeColor = Color.White;
-        Font = new Font("Segoe UI", 10f);
+        Font = new Font(Pal.Family, 10f);
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
         BuildSidebar();
@@ -207,7 +207,7 @@ class SettingsForm : Form
         l.BackColor = back;
         l.UseMnemonic = false;   // "&" in "Hilfe & Kontakt" nicht als Tastenkuerzel behandeln
         l.ForeColor = c;
-        l.Font = new Font("Segoe UI", size, st);
+        l.Font = new Font(Pal.Family, size, st);
         p.Controls.Add(l);
         return l;
     }
@@ -219,12 +219,12 @@ class SettingsForm : Form
 
     Label Head(Panel p)
     {
-        return Lbl(p, 36, 26, 560, 36, 17f, Color.White, FontStyle.Bold);
+        return Lbl(p, 36, 20, 560, 42, 21f, Color.White, FontStyle.Bold);
     }
 
     Label Group(Panel p, int y)
     {
-        Label l = Lbl(p, 36, y, 560, 22, 9.5f, GREEN, FontStyle.Bold);
+        Label l = Lbl(p, 36, y, 560, 22, 9f, DIM, FontStyle.Bold);
         l.Tag = "grp";   // um jede Gruppe wird ein feiner Rahmen gezeichnet (siehe PagePaint)
         return l;
     }
@@ -297,8 +297,6 @@ class SettingsForm : Form
     {
         Panel p = (Panel)sender;
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        Glow(e.Graphics, new Rectangle(p.Width - 360, -170, 560, 380), Color.FromArgb(46, 29, 185, 84));
-        Glow(e.Graphics, new Rectangle(-200, p.Height - 150, 520, 320), Color.FromArgb(34, 40, 120, 200));
         List<Control> gs = new List<Control>();
         foreach (Control c in p.Controls)
             if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
@@ -374,7 +372,7 @@ class SettingsForm : Form
 
         Label title = new Label();
         title.Text = "SPOTIFY OVERLAY";
-        title.Font = new Font("Segoe UI", 13f, FontStyle.Bold);
+        title.Font = new Font(Pal.Family, 13f, FontStyle.Bold);
         title.ForeColor = Color.White;
         title.BackColor = SIDE;
         title.Location = new Point(22, 9);
@@ -384,7 +382,7 @@ class SettingsForm : Form
         lSideVer = new Label();
         lSideVer.ForeColor = Color.FromArgb(120, 120, 140);
         lSideVer.BackColor = SIDE;
-        lSideVer.Font = new Font("Segoe UI", 8.5f);
+        lSideVer.Font = new Font(Pal.Family, 8.5f);
         lSideVer.Location = new Point(24, 36);
         lSideVer.Size = new Size(200, 18);
         top.Controls.Add(lSideVer);
@@ -392,7 +390,7 @@ class SettingsForm : Form
         lSearch = new Label();
         lSearch.ForeColor = Color.FromArgb(130, 130, 150);
         lSearch.BackColor = SIDE;
-        lSearch.Font = new Font("Segoe UI", 8.5f);
+        lSearch.Font = new Font(Pal.Family, 8.5f);
         lSearch.TextAlign = ContentAlignment.MiddleRight;
         lSearch.Size = new Size(110, 20);   // nur fuer den Hinweistext im Suchfeld
 
@@ -402,7 +400,7 @@ class SettingsForm : Form
         tSearch.BackColor = FIELD;
         tSearch.ForeColor = Color.White;
         tSearch.BorderStyle = BorderStyle.FixedSingle;
-        tSearch.Font = new Font("Segoe UI", 10f);
+        tSearch.Font = new Font(Pal.Family, 10f);
         tSearch.TextChanged += delegate { SearchNow(); };
         tSearch.HandleCreated += delegate { SetCue(); };
         top.Controls.Add(tSearch);
@@ -441,14 +439,14 @@ class SettingsForm : Form
         bool sym = NavItem.HasSymbols();
         FlatBtn bMin = new FlatBtn(sym ? "\uE921" : "_", SIDE, Color.FromArgb(170, 170, 190));
         bMin.Plain = true;
-        bMin.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font("Segoe UI", 10f, FontStyle.Bold);
+        bMin.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font(Pal.Family, 10f, FontStyle.Bold);
         bMin.Location = new Point(960 - 90, 14);
         bMin.Size = new Size(38, 34);
         bMin.Click += delegate { WindowState = FormWindowState.Minimized; };
         top.Controls.Add(bMin);
         FlatBtn bClose = new FlatBtn(sym ? "\uE8BB" : "X", SIDE, Color.FromArgb(170, 170, 190));
         bClose.Plain = true;
-        bClose.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font("Segoe UI", 10f, FontStyle.Bold);
+        bClose.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font(Pal.Family, 10f, FontStyle.Bold);
         bClose.Location = new Point(960 - 48, 14);
         bClose.Size = new Size(38, 34);
         bClose.Click += delegate { Close(); };
@@ -472,7 +470,7 @@ class SettingsForm : Form
         lNewsHead = new Label();
         lNewsHead.ForeColor = Color.White;
         lNewsHead.BackColor = SIDE;
-        lNewsHead.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        lNewsHead.Font = new Font(Pal.Family, 10f, FontStyle.Bold);
         lNewsHead.Location = new Point(18, 16);
         lNewsHead.Size = new Size(260, 22);
         np.Controls.Add(lNewsHead);
@@ -480,7 +478,7 @@ class SettingsForm : Form
         Panel line = new Panel();
         line.Location = new Point(18, 44);
         line.Size = new Size(294, 2);
-        line.BackColor = Pal.Green;
+        line.BackColor = Pal.Border;
         np.Controls.Add(line);
 
         newsList = new Panel();
@@ -500,7 +498,7 @@ class SettingsForm : Form
         c.BackColor = Pal.Card;
         c.Cursor = Cursors.Hand;
         c.Region = new Region(CardPath(new Rectangle(0, 0, c.Width, c.Height), 12));
-        Color border = accent ? Pal.Green : Pal.Border;
+        Color border = accent ? Pal.Green : Pal.Card;
         c.Paint += delegate(object sender, PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -519,7 +517,7 @@ class SettingsForm : Form
         l.Text = text;
         l.Location = new Point(x, y);
         l.Size = new Size(w, h);
-        l.Font = new Font("Segoe UI", size, st);
+        l.Font = new Font(Pal.Family, size, st);
         l.ForeColor = col;
         l.BackColor = Pal.Card;
         l.Cursor = Cursors.Hand;
@@ -561,7 +559,7 @@ class SettingsForm : Form
             int n = Math.Min(3, bullets.Length);
             int h = 46 + n * 40;
             Panel c = NewsCard(y, h, false);
-            NewsLabel(c, (Lang.T("news_ver") + " " + ver).ToUpper(), 14, 12, 266, 22, 9.5f, FontStyle.Bold, Pal.Green);
+            NewsLabel(c, (Lang.T("news_ver") + " " + ver).ToUpper(), 14, 12, 266, 22, 9.5f, FontStyle.Bold, Color.White);
             for (int k = 0; k < n; k++)
             {
                 string bl = bullets[k];
@@ -647,7 +645,7 @@ class SettingsForm : Form
                     h.Text = nav[k].Text.ToUpper();
                     h.ForeColor = GREEN;
                     h.BackColor = BG;
-                    h.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+                    h.Font = new Font(Pal.Family, 9f, FontStyle.Bold);
                     h.Location = new Point(36, y);
                     h.Size = new Size(560, 20);
                     pageSearch.Controls.Add(h);
@@ -679,7 +677,7 @@ class SettingsForm : Form
             none.Text = Lang.T("srch_none");
             none.ForeColor = DIM;
             none.BackColor = BG;
-            none.Font = new Font("Segoe UI", 10f);
+            none.Font = new Font(Pal.Family, 10f);
             none.Location = new Point(36, 20);
             none.Size = new Size(560, 24);
             pageSearch.Controls.Add(none);
@@ -1075,7 +1073,7 @@ class SettingsForm : Form
         Controls.Add(tourCard);
 
         tourTitle = new Label();
-        tourTitle.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+        tourTitle.Font = new Font(Pal.Family, 12f, FontStyle.Bold);
         tourTitle.ForeColor = Color.White;
         tourTitle.BackColor = Pal.Card;
         tourTitle.Location = new Point(18, 14);
@@ -1083,7 +1081,7 @@ class SettingsForm : Form
         tourCard.Controls.Add(tourTitle);
 
         tourText = new Label();
-        tourText.Font = new Font("Segoe UI", 9.5f);
+        tourText.Font = new Font(Pal.Family, 9.5f);
         tourText.ForeColor = Color.FromArgb(205, 205, 220);
         tourText.BackColor = Pal.Card;
         tourText.Location = new Point(18, 46);
@@ -1091,7 +1089,7 @@ class SettingsForm : Form
         tourCard.Controls.Add(tourText);
 
         tourCount = new Label();
-        tourCount.Font = new Font("Segoe UI", 8.5f);
+        tourCount.Font = new Font(Pal.Family, 8.5f);
         tourCount.ForeColor = Pal.Dim;
         tourCount.BackColor = Pal.Card;
         tourCount.Location = new Point(18, 126);
@@ -1187,7 +1185,7 @@ class SettingsForm : Form
         tBlock.BackColor = FIELD;
         tBlock.ForeColor = Color.White;
         tBlock.BorderStyle = BorderStyle.None;
-        tBlock.Font = new Font("Segoe UI", 10f);
+        tBlock.Font = new Font(Pal.Family, 10f);
         p.Controls.Add(tBlock);
         tSkip = Tog(p, 384);
         lSafeHint = Lbl(p, 36, 420, 560, 100, 9f, DIM, FontStyle.Regular);
@@ -1228,7 +1226,7 @@ class SettingsForm : Form
         rtbNews.BackColor = FIELD;
         rtbNews.ForeColor = Color.White;
         rtbNews.BorderStyle = BorderStyle.None;
-        rtbNews.Font = new Font("Segoe UI", 10f);
+        rtbNews.Font = new Font(Pal.Family, 10f);
         rtbNews.Location = new Point(36, 164);
         rtbNews.Size = new Size(560, 270);
         p.Controls.Add(rtbNews);
@@ -1320,7 +1318,7 @@ class SettingsForm : Form
         lbProf.BackColor = FIELD;
         lbProf.ForeColor = Color.White;
         lbProf.BorderStyle = BorderStyle.None;
-        lbProf.Font = new Font("Segoe UI", 10.5f);
+        lbProf.Font = new Font(Pal.Family, 10.5f);
         lbProf.SelectedIndexChanged += delegate { ProfShow(); };
         p.Controls.Add(lbProf);
 
@@ -1965,13 +1963,13 @@ class SettingsForm : Form
             rtb.SelectionLength = 0;
             if (line.StartsWith("## "))
             {
-                rtb.SelectionFont = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+                rtb.SelectionFont = new Font(Pal.Family, 10.5f, FontStyle.Bold);
                 rtb.SelectionColor = GREEN;
                 rtb.SelectedText = line.Substring(3) + "\n";
             }
             else
             {
-                rtb.SelectionFont = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+                rtb.SelectionFont = new Font(Pal.Family, 9.5f, FontStyle.Regular);
                 rtb.SelectionColor = Color.FromArgb(215, 215, 215);
                 rtb.SelectedText = line + "\n";
             }
@@ -1980,12 +1978,12 @@ class SettingsForm : Form
         {
             rtb.SelectionStart = rtb.TextLength;
             rtb.SelectionLength = 0;
-            rtb.SelectionFont = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+            rtb.SelectionFont = new Font(Pal.Family, 10.5f, FontStyle.Bold);
             rtb.SelectionColor = GREEN;
             rtb.SelectedText = "\n" + Lang.T("donate_head") + "\n";
             rtb.SelectionStart = rtb.TextLength;
             rtb.SelectionLength = 0;
-            rtb.SelectionFont = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+            rtb.SelectionFont = new Font(Pal.Family, 9.5f, FontStyle.Regular);
             rtb.SelectionColor = Color.FromArgb(215, 215, 215);
             rtb.SelectedText = Lang.T("donate_text") + "\n";
         }

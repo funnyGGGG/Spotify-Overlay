@@ -57,7 +57,7 @@ class UpdateForm : Form
 
         lTitle = new Label();
         lTitle.Text = Lang.T("upd_title");
-        lTitle.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
+        lTitle.Font = new Font(Pal.Family, 16f, FontStyle.Bold);
         lTitle.ForeColor = Color.FromArgb(29, 185, 84);
         lTitle.Location = new Point(86, 12);
         lTitle.Size = new Size(380, 34);
@@ -65,7 +65,7 @@ class UpdateForm : Form
 
         lVer = new Label();
         lVer.Text = Lang.T("upd_versions", App.Version, info.Ver.ToString());
-        lVer.Font = new Font("Segoe UI", 10.5f);
+        lVer.Font = new Font(Pal.Family, 10.5f);
         lVer.ForeColor = Color.FromArgb(190, 190, 190);
         lVer.Location = new Point(88, 48);
         lVer.Size = new Size(380, 24);

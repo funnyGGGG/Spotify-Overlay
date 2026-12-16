@@ -32,7 +32,7 @@ class VersionsForm : Form
         head.Text = Lang.T("roll_title");
         head.ForeColor = GREEN;
         head.BackColor = BG;
-        head.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
+        head.Font = new Font(Pal.Family, 14f, FontStyle.Bold);
         head.Location = new Point(20, 16);
         head.Size = new Size(400, 30);
         Controls.Add(head);
@@ -41,7 +41,7 @@ class VersionsForm : Form
         status.Text = Lang.T("set_checking");
         status.ForeColor = Color.FromArgb(190, 190, 190);
         status.BackColor = BG;
-        status.Font = new Font("Segoe UI", 9.5f);
+        status.Font = new Font(Pal.Family, 9.5f);
         status.Location = new Point(20, 50);
         status.Size = new Size(400, 40);
         Controls.Add(status);
@@ -83,7 +83,7 @@ class VersionsForm : Form
             v.Text = item.Ver.ToString() + (cur ? "   (" + Lang.T("roll_current") + ")" : "");
             v.ForeColor = cur ? GREEN : Color.White;
             v.BackColor = BG;
-            v.Font = new Font("Segoe UI", 11f, cur ? FontStyle.Bold : FontStyle.Regular);
+            v.Font = new Font(Pal.Family, 11f, cur ? FontStyle.Bold : FontStyle.Regular);
             v.Location = new Point(0, y + 7);
             v.Size = new Size(250, 24);
             list.Controls.Add(v);

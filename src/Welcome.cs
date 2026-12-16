@@ -105,10 +105,10 @@ class WelcomeForm : Form
         using (SolidBrush b = new SolidBrush(SIDE)) g.FillRectangle(b, 0, 0, 200, Height);
         if (logo != null) g.DrawImage(logo, new Rectangle(52, 90, 96, 96));
 
-        using (Font f1 = new Font("Segoe UI", 15f, FontStyle.Bold, GraphicsUnit.Pixel))
-        using (Font f2 = new Font("Segoe UI", 12f, FontStyle.Regular, GraphicsUnit.Pixel))
-        using (Font f3 = new Font("Segoe UI", 24f, FontStyle.Bold, GraphicsUnit.Pixel))
-        using (Font f4 = new Font("Segoe UI", 16f, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (Font f1 = new Font(Pal.Family, 15f, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (Font f2 = new Font(Pal.Family, 12f, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (Font f3 = new Font(Pal.Family, 24f, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (Font f4 = new Font(Pal.Family, 16f, FontStyle.Regular, GraphicsUnit.Pixel))
         using (SolidBrush white = new SolidBrush(Color.White))
         using (SolidBrush grey = new SolidBrush(Color.FromArgb(160, 160, 160)))
         using (SolidBrush green = new SolidBrush(GREEN))

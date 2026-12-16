@@ -151,7 +151,7 @@ class ShareCodeForm : Form
         info.Text = Lang.T("share_info");
         info.ForeColor = Color.FromArgb(190, 190, 190);
         info.BackColor = BG;
-        info.Font = new Font("Segoe UI", 9.5f);
+        info.Font = new Font(Pal.Family, 9.5f);
         info.Location = new Point(20, 16);
         info.Size = new Size(440, 58);
         Controls.Add(info);
@@ -170,7 +170,7 @@ class ShareCodeForm : Form
         status = new Label();
         status.ForeColor = GREEN;
         status.BackColor = BG;
-        status.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+        status.Font = new Font(Pal.Family, 9.5f, FontStyle.Bold);
         status.Location = new Point(20, 262);
         status.Size = new Size(440, 22);
         Controls.Add(status);
