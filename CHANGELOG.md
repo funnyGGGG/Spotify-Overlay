@@ -1,5 +1,9 @@
 # Changelog / Änderungen
 
+## 2.4
+- **EN:** Calmer, cleaner look: flat black and grey, one green accent, the launcher-style font Bahnschrift (Windows 10), grey group titles, bigger page titles and a quieter News column.
+- **DE:** Ruhigeres, aufgeräumteres Aussehen: flaches Schwarz und Grau, ein grüner Akzent, die Launcher-Schrift Bahnschrift (Windows 10), graue Gruppen-Titel, größere Seiten-Titel und eine ruhigere News-Spalte.
+
 ## 2.3
 - **EN:** New look for the settings, the update window and the installer: modern dark style with round cards, round buttons and a sidebar with pills and icons.
 - **DE:** Neues Aussehen für Einstellungen, Update-Fenster und Installer: moderner dunkler Stil mit runden Karten, runden Knöpfen und einer Seitenleiste mit Symbolen.
