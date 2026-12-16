@@ -199,7 +199,7 @@ class SetupForm : Form
         close.ForeColor = GREY;
         close.BackColor = BG;
         close.AutoSize = true;
-        close.Font = new Font("Segoe UI", 11f);
+        close.Font = new Font(Pal.Family, 11f);
         close.Cursor = Cursors.Hand;
         close.Location = new Point(708, 10);
         close.Click += delegate { Close(); };
@@ -252,7 +252,7 @@ class SetupForm : Form
         l.ForeColor = c;
         l.BackColor = BG;
         l.UseMnemonic = false;
-        l.Font = new Font("Segoe UI", size, st);
+        l.Font = new Font(Pal.Family, size, st);
         p.Controls.Add(l);
         return l;
     }
@@ -283,7 +283,7 @@ class SetupForm : Form
         cbLang.FlatStyle = FlatStyle.Flat;
         cbLang.BackColor = FIELD;
         cbLang.ForeColor = Color.White;
-        cbLang.Font = new Font("Segoe UI", 10f);
+        cbLang.Font = new Font(Pal.Family, 10f);
         cbLang.SelectedIndexChanged += delegate
         {
             Lang.Cur = cbLang.SelectedIndex == 1 ? "de" : "en";
@@ -299,7 +299,7 @@ class SetupForm : Form
         txtDir.BackColor = FIELD;
         txtDir.ForeColor = Color.White;
         txtDir.BorderStyle = BorderStyle.FixedSingle;
-        txtDir.Font = new Font("Segoe UI", 10f);
+        txtDir.Font = new Font(Pal.Family, 10f);
         pOpt.Controls.Add(txtDir);
 
         bBrowse = new FlatBtn("", FIELD, Color.White);
@@ -442,10 +442,10 @@ class SetupForm : Form
         using (Pen p = new Pen(Color.FromArgb(34, 34, 34))) g.DrawLine(p, SideW, 0, SideW, Height);
 
         if (logo != null) g.DrawImage(logo, new Rectangle(28, 32, 52, 52));
-        using (Font f1 = new Font("Segoe UI", 17f, FontStyle.Bold, GraphicsUnit.Pixel))
-        using (Font f2 = new Font("Segoe UI", 12f, FontStyle.Regular, GraphicsUnit.Pixel))
-        using (Font f3 = new Font("Segoe UI", 13f, FontStyle.Regular, GraphicsUnit.Pixel))
-        using (Font f4 = new Font("Segoe UI", 12f, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (Font f1 = new Font(Pal.Family, 17f, FontStyle.Bold, GraphicsUnit.Pixel))
+        using (Font f2 = new Font(Pal.Family, 12f, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (Font f3 = new Font(Pal.Family, 13f, FontStyle.Regular, GraphicsUnit.Pixel))
+        using (Font f4 = new Font(Pal.Family, 12f, FontStyle.Bold, GraphicsUnit.Pixel))
         using (SolidBrush white = new SolidBrush(Color.White))
         using (SolidBrush grey = new SolidBrush(GREY))
         using (SolidBrush green = new SolidBrush(GREEN))
