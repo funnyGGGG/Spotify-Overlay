@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 static class App
 {
-    public const string Version = "2.4";
+    public const string Version = "2.2";
 }
 
 // Einstellungen, liegen in der Registry unter HKCU\Software\SpotifyOverlay

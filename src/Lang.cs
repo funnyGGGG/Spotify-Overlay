@@ -245,6 +245,19 @@ static class Lang
         A("tr_obs_x", "Turn this on and paste the link into an OBS browser source. For lyrics add ?lyrics=1.", "Schalte das an und füge den Link in eine OBS-Browserquelle ein. Für den Songtext hänge ?lyrics=1 an.");
         A("tr_follow_t", "Follow Spotify", "Spotify folgen");
         A("tr_follow_x", "The overlay shows only while Spotify is running.", "Das Overlay erscheint nur, solange Spotify läuft.");
+        A("tab_home", "Start", "Start");
+        A("home_show", "SHOW OVERLAY", "OVERLAY ZEIGEN");
+        A("home_hide", "HIDE OVERLAY", "OVERLAY VERSTECKEN");
+        A("tile_on", "ON", "AN");
+        A("tile_off", "OFF", "AUS");
+        A("tile_popup", "Popup mode", "Popup-Modus");
+        A("tile_dodge", "Dodge mode", "Ausweich-Modus");
+        A("tile_waves", "Mini waves", "Mini-Wellen");
+        A("tile_follow", "Follow Spotify", "Spotify folgen");
+        A("tile_toast", "Song change animation", "Songwechsel-Animation");
+        A("tile_bg", "Hide background", "Hintergrund ausblenden");
+        A("tr_home_t", "Start page", "Startseite");
+        A("tr_home_x", "Your overlay live, a big button to show or hide it and tiles for the most used switches.", "Dein Overlay live, ein großer Knopf zum Zeigen oder Verstecken und Kacheln für die wichtigsten Schalter.");
         // neu in 1.18
         A("set_opacity", "Opacity (lower = more see-through)", "Deckkraft (niedriger = durchsichtiger)");
         A("set_size", "Size", "Größe");

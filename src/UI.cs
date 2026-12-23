@@ -361,7 +361,7 @@ class NavItem : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         g.Clear(Pal.Side);
-        Rectangle r = new Rectangle(10, 4, Width - 21, Height - 11);
+        Rectangle r = new Rectangle(10, 3, Width - 21, Height - 9);
         if (sel)
         {
             // aktiver Tab: kraeftige gruene Kachel mit dunklerer Unterkante (flach, ohne Leuchten)
@@ -387,13 +387,66 @@ class NavItem : Control
             {
                 using (Font gf = new Font("Segoe MDL2 Assets", 16f))
                 using (SolidBrush gb2 = new SolidBrush(sel ? Color.White : Color.FromArgb(125, 125, 148)))
-                    g.DrawString(Glyph, gf, gb2, new RectangleF(0, 5, Width, 30), sf);
+                    g.DrawString(Glyph, gf, gb2, new RectangleF(0, 3, Width, 28), sf);
                 using (Font lf = new Font(Pal.Family, 6.75f, FontStyle.Bold))
-                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 34, Width - 4, 15), sf);
+                    g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, Height - 24, Width - 4, 14), sf);
             }
             else
                 using (Font lf = new Font(Pal.Family, 8f, FontStyle.Bold))
                     g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 0, Width - 4, Height), sf);
+        }
+    }
+}
+
+// Kachel fuer die Startseite: ein Schalter als grosse Flaeche mit Name und An/Aus
+class TileBtn : Control
+{
+    public Toggle Src;
+    public string Title = "";
+    public string OnText = "ON";
+    public string OffText = "OFF";
+    bool hov;
+
+    public TileBtn(Toggle src)
+    {
+        Src = src;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        Cursor = Cursors.Hand;
+        Size = new Size(178, 84);
+        Src.CheckedChanged += delegate { Invalidate(); };
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { hov = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hov = false; Invalidate(); base.OnMouseLeave(e); }
+
+    protected override void OnClick(EventArgs e)
+    {
+        Src.Checked = !Src.Checked;
+        Invalidate();
+        base.OnClick(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.Clear(Parent != null ? Parent.BackColor : Pal.Bg);
+        bool on = Src.Checked;
+        using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), 12))
+        {
+            using (SolidBrush b = new SolidBrush(hov ? Color.FromArgb(30, 30, 30) : Pal.Card)) g.FillPath(b, gp);
+            using (Pen pn = new Pen(on ? Pal.Green : Pal.Border, on ? 2f : 1f)) g.DrawPath(pn, gp);
+        }
+        using (StringFormat fmt = new StringFormat())
+        {
+            fmt.Trimming = StringTrimming.EllipsisCharacter;
+            using (Font tf = new Font(Pal.Family, 10.5f, FontStyle.Bold))
+            using (SolidBrush tb = new SolidBrush(Color.White))
+                g.DrawString(Title, tf, tb, new RectangleF(16, 14, Width - 32, 40), fmt);
+            using (Font stf = new Font(Pal.Family, 8.5f, FontStyle.Bold))
+            using (SolidBrush sb = new SolidBrush(on ? Pal.Green : Pal.Dim))
+                g.DrawString(on ? OnText : OffText, stf, sb, new RectangleF(16, Height - 28, Width - 32, 18), fmt);
         }
     }
 }

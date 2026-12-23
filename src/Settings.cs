@@ -19,7 +19,7 @@ class SettingsForm : Form
     static readonly Color CARD = Pal.Card;
     static readonly Color DIM = Pal.Dim;
     static readonly Color GREEN = Pal.Green;
-    static readonly string[] NavKeys = { "tab_general", "tab_controls", "tab_connections", "tab_streamer", "tab_safe", "tab_profiles", "tab_design", "tab_updates", "tab_news", "tab_help" };
+    static readonly string[] NavKeys = { "tab_general", "tab_controls", "tab_connections", "tab_streamer", "tab_safe", "tab_profiles", "tab_design", "tab_updates", "tab_news", "tab_help", "tab_home" };
     static readonly string[] HkText = { "hk_volup", "hk_voldown", "hk_next", "hk_prev", "hk_play", "hk_toggle", "hk_click", "hk_lyrics" };
     const int HK = 8;
 
@@ -36,6 +36,12 @@ class SettingsForm : Form
     List<Control> searchTemp = new List<Control>();
     FlatBtn bReset;
     FlatBtn bTopGit, bTopDisc, bTopDon, bTopTour;
+    Label hHome;
+    Panel heroPanel;
+    PictureBox heroPic;
+    FlatBtn bHeroToggle;
+    List<TileBtn> tiles = new List<TileBtn>();
+    System.Windows.Forms.Timer heroTimer;
 
     [DllImport("user32.dll")]
     static extern bool ReleaseCapture();
@@ -68,9 +74,11 @@ class SettingsForm : Form
     FlatBtn bPend, bPendLater, bNewsDonate;
     string newsSince = "";
     bool hasSince = false;
-    const int TABS = 10;
+    const int TABS = 11;
+    const int HOME = 10;   // Startseite: steht in der Leiste ganz oben, ist aber die letzte Seite in der Liste
+    static readonly int[] NavOrder = new int[] { 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
     // Symbole der Tabs (Segoe MDL2 Assets): Allgemein, Steuerung, Verbindungen, Streamer, Stream-sicher, Profile, Aussehen, Updates, Was ist neu, Hilfe
-    static readonly string[] NavGlyphs = new string[] { "\uE713", "\uE765", "\uE774", "\uE714", "\uE72E", "\uE7FC", "\uE790", "\uE895", "\uE946", "\uE897" };
+    static readonly string[] NavGlyphs = new string[] { "\uE713", "\uE765", "\uE774", "\uE714", "\uE72E", "\uE7FC", "\uE790", "\uE895", "\uE946", "\uE897", "\uE80F" };
     NavItem[] nav = new NavItem[TABS];
     Panel[] pages = new Panel[TABS];
     Label lSideVer, lSaved;
@@ -177,13 +185,15 @@ class SettingsForm : Form
         BuildUpdates(pages[7]);
         BuildNews(pages[8]);
         BuildHelp(pages[9]);
+        BuildHome(pages[HOME]);
+        CollapseHints();
         for (int k = 0; k < TABS; k++) StyleCards(pages[k]);
         BuildNewsPanel();
 
         LoadValues();
         TakeSnapshot();
         Texts();
-        ShowTab(0);
+        ShowTab(HOME);
         loading = false;
         WireEvents();
 
@@ -227,6 +237,35 @@ class SettingsForm : Form
         Label l = Lbl(p, 36, y, 560, 22, 9f, DIM, FontStyle.Bold);
         l.Tag = "grp";   // um jede Gruppe wird ein feiner Rahmen gezeichnet (siehe PagePaint)
         return l;
+    }
+
+    // Weniger Text: Die langen grauen Erklaerungen in den Karten verschwinden, die Elemente darunter ruecken auf.
+    // Der Text erscheint als Hinweis, wenn man mit der Maus auf das Element darueber faehrt.
+    void CollapseHints()
+    {
+        ToolTip tt = new ToolTip();
+        tt.InitialDelay = 250;
+        tt.AutoPopDelay = 15000;
+        Label[] hints = new Label[] { lPPHint, lShufHint, lToastHint, lSafeHint, lRollInfo };
+        foreach (Label h in hints)
+        {
+            if (h == null || h.Parent == null) continue;
+            Control par = h.Parent;
+            Control target = null;
+            foreach (Control c in par.Controls)
+            {
+                if (c == h || c is Label) continue;
+                if (c.Top < h.Top && (target == null || c.Top > target.Top)) target = c;
+            }
+            int delta = h.Height + 4;
+            foreach (Control c in par.Controls)
+                if (c != h && c.Top > h.Top) c.Top -= delta;
+            h.Visible = false;
+            if (target == null) continue;
+            Control tg = target;
+            Label hint = h;
+            tg.MouseEnter += delegate { tt.SetToolTip(tg, hint.Text); };
+        }
     }
 
     // Jede Gruppe bekommt eine eigene runde Karte (etwas hellerer Hintergrund). Die Bedienelemente der Gruppe wandern hinein.
@@ -352,16 +391,16 @@ class SettingsForm : Form
         logo.Size = new Size(44, 44);
         side.Controls.Add(logo);
 
-        for (int i = 0; i < TABS; i++)
+        for (int v = 0; v < TABS; v++)
         {
+            int idx = NavOrder[v];
             NavItem n = new NavItem();
-            n.Glyph = NavGlyphs[i];
-            n.Location = new Point(0, 68 + i * 58);
-            n.Size = new Size(100, 56);
-            int idx = i;
+            n.Glyph = NavGlyphs[idx];
+            n.Location = new Point(0, 66 + v * 53);
+            n.Size = new Size(100, 51);
             n.Click += delegate { ShowTab(idx); };
             side.Controls.Add(n);
-            nav[i] = n;
+            nav[idx] = n;
         }
 
         Panel top = new Panel();
@@ -1026,9 +1065,10 @@ class SettingsForm : Form
         Version sv;
         if (!Version.TryParse(since ?? "", out sv)) sv = new Version(0, 0);
         List<TourStep> all = new List<TourStep>();
-        TourAdd(all, "2.3", 0, tSearch, "search");
-        TourAdd(all, "2.3", 0, newsList != null ? newsList.Parent : null, "news");
-        TourAdd(all, "2.3", 8, cbNews, "archive");
+        TourAdd(all, "2.2", HOME, heroPanel, "home");
+        TourAdd(all, "2.2", 0, tSearch, "search");
+        TourAdd(all, "2.2", 0, newsList != null ? newsList.Parent : null, "news");
+        TourAdd(all, "2.2", 8, cbNews, "archive");
         TourAdd(all, "2.2", 4, tSafe, "safe");
         TourAdd(all, "2.2", 7, bShareCode, "share");
         TourAdd(all, "2.2", 7, bRollLoad, "roll");
@@ -1167,6 +1207,64 @@ class SettingsForm : Form
         if (tourFrame != null)
             foreach (Panel f in tourFrame) f.Visible = false;
         if (tourCard != null) tourCard.Visible = false;
+    }
+
+    // Startseite: das Overlay live in gross, ein grosser Knopf zum Zeigen oder Verstecken
+    // und Kacheln fuer die wichtigsten Schalter
+    void BuildHome(Panel p)
+    {
+        hHome = Head(p);
+
+        heroPanel = new Panel();
+        heroPanel.Location = new Point(36, 70);
+        heroPanel.Size = new Size(558, 176);
+        heroPanel.BackColor = CARD;
+        heroPanel.Region = new Region(CardPath(new Rectangle(0, 0, 558, 176), 14));
+        p.Controls.Add(heroPanel);
+
+        heroPic = new PictureBox();
+        heroPic.Location = new Point(12, 12);
+        heroPic.Size = new Size(534, 152);
+        heroPic.SizeMode = PictureBoxSizeMode.Zoom;
+        heroPic.BackColor = CARD;
+        heroPanel.Controls.Add(heroPic);
+
+        bHeroToggle = new FlatBtn("", GREEN, Color.Black);
+        bHeroToggle.Font = new Font(Pal.Family, 12f, FontStyle.Bold);
+        bHeroToggle.Location = new Point(36, 262);
+        bHeroToggle.Size = new Size(558, 54);
+        bHeroToggle.Click += delegate { ov.TaskbarClick(); };
+        p.Controls.Add(bHeroToggle);
+
+        Toggle[] src = new Toggle[] { tPopup, tDodge, tWaves, tFollow, tToast, tBgOff };
+        for (int i = 0; i < src.Length; i++)
+        {
+            TileBtn t = new TileBtn(src[i]);
+            t.Location = new Point(36 + (i % 3) * 190, 336 + (i / 3) * 96);
+            p.Controls.Add(t);
+            tiles.Add(t);
+        }
+
+        heroTimer = new System.Windows.Forms.Timer();
+        heroTimer.Interval = 250;
+        heroTimer.Tick += delegate { HeroRefresh(); };
+        heroTimer.Start();
+    }
+
+    void HeroRefresh()
+    {
+        if (IsDisposed) { heroTimer.Stop(); return; }
+        if (heroPic == null || !pages[HOME].Visible) return;
+        try
+        {
+            bHeroToggle.Text = Lang.T(ov.Visible ? "home_hide" : "home_show");
+            Bitmap b = ov.Snapshot(0, 0);
+            if (b == null) return;
+            Image old = heroPic.Image;
+            heroPic.Image = b;
+            if (old != null) old.Dispose();
+        }
+        catch { }
     }
 
     // Stream-sicher: Songs von einer Liste im Stream nicht zeigen
@@ -1916,6 +2014,16 @@ class SettingsForm : Form
         lNewsDisc.Text = Lang.T("disclaimer_long");
         RefreshNewsPanel();
         lSearch.Text = Lang.T("srch_label");
+        hHome.Text = Lang.T("tab_home");
+        string[] tk = { "tile_popup", "tile_dodge", "tile_waves", "tile_follow", "tile_toast", "tile_bg" };
+        for (int ti = 0; ti < tiles.Count && ti < tk.Length; ti++)
+        {
+            tiles[ti].Title = Lang.T(tk[ti]);
+            tiles[ti].OnText = Lang.T("tile_on");
+            tiles[ti].OffText = Lang.T("tile_off");
+            tiles[ti].Invalidate();
+        }
+        bHeroToggle.Text = Lang.T(ov.Visible ? "home_hide" : "home_show");
         Text = Lang.T("win_settings");
         bTopDon.Text = Lang.T("set_donate");
         bTopTour.Text = Lang.T("tr_btn");
