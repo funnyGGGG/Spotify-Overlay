@@ -1,10 +1,11 @@
 # Changelog / Änderungen
 
-## 2.4
+## 2.2
+- **EN:** New start page: your overlay live in big, a big button to show or hide it and tiles for the most used switches.
+- **DE:** Neue Startseite: dein Overlay live in groß, ein großer Knopf zum Zeigen oder Verstecken und Kacheln für die wichtigsten Schalter.
 - **EN:** Calmer, cleaner look: flat black and grey, one green accent, the launcher-style font Bahnschrift (Windows 10), grey group titles, bigger page titles and a quieter News column.
 - **DE:** Ruhigeres, aufgeräumteres Aussehen: flaches Schwarz und Grau, ein grüner Akzent, die Launcher-Schrift Bahnschrift (Windows 10), graue Gruppen-Titel, größere Seiten-Titel und eine ruhigere News-Spalte.
 
-## 2.3
 - **EN:** New look for the settings, the update window and the installer: modern dark style with round cards, round buttons and a sidebar with pills and icons.
 - **DE:** Neues Aussehen für Einstellungen, Update-Fenster und Installer: moderner dunkler Stil mit runden Karten, runden Knöpfen und einer Seitenleiste mit Symbolen.
 - **EN:** New layout inspired by game launchers, in black: a slim icon bar with labels on the left, a top bar with search and round Discord, GitHub and Donate buttons, and a News column on the right with the latest versions.
@@ -20,7 +21,6 @@
 - **EN:** Screen sharing: the taskbar window now shows a live copy of the overlay (named Spotify Overlay (Stream)), so Discord and OBS have a second window to pick.
 - **DE:** Bildschirm teilen: Das Taskleisten-Fenster zeigt jetzt eine Live-Kopie des Overlays (Name Spotify Overlay (Stream)), so haben Discord und OBS ein zweites Fenster zur Auswahl.
 
-## 2.2
 - **EN:** No extra stream window anymore. The overlay, the lyrics window and the settings now show up as normal windows in Discord and OBS.
 - **DE:** Kein extra Übertragungs-Fenster mehr. Overlay, Songtext-Fenster und Einstellungen erscheinen jetzt als normale Fenster in Discord und OBS.
 - **EN:** The OBS page can show lyrics (?lyrics=1 or /lyrics) and uses the same opacity as the app.
