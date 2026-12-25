@@ -100,7 +100,7 @@ class WelcomeForm : Form
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
         g.Clear(BG);
         using (SolidBrush b = new SolidBrush(SIDE)) g.FillRectangle(b, 0, 0, 200, Height);
         if (logo != null) g.DrawImage(logo, new Rectangle(52, 90, 96, 96));

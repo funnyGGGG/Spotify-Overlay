@@ -102,7 +102,7 @@ class FlatBtn : Button
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(Parent != null ? Parent.BackColor : Color.Black);
         Color fill = BackColor;
         if (!Enabled) fill = ControlPaint.Dark(fill, 0.3f);
@@ -240,7 +240,7 @@ class Toggle : Control
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(Parent != null ? Parent.BackColor : Color.Black);
 
         int w = 36, h = 20, y = (Height - h) / 2;
@@ -359,7 +359,7 @@ class NavItem : Control
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(Pal.Side);
         Rectangle r = new Rectangle(10, 3, Width - 21, Height - 9);
         if (sel)
@@ -388,11 +388,11 @@ class NavItem : Control
                 using (Font gf = new Font("Segoe MDL2 Assets", 16f))
                 using (SolidBrush gb2 = new SolidBrush(sel ? Color.White : Color.FromArgb(125, 125, 148)))
                     g.DrawString(Glyph, gf, gb2, new RectangleF(0, 3, Width, 28), sf);
-                using (Font lf = new Font(Pal.Family, 6.75f, FontStyle.Bold))
+                using (Font lf = new Font("Segoe UI", 8f, FontStyle.Bold))
                     g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, Height - 24, Width - 4, 14), sf);
             }
             else
-                using (Font lf = new Font(Pal.Family, 8f, FontStyle.Bold))
+                using (Font lf = new Font("Segoe UI", 8f, FontStyle.Bold))
                     g.DrawString(Text.ToUpper(), lf, t, new RectangleF(2, 0, Width - 4, Height), sf);
         }
     }
@@ -430,7 +430,7 @@ class TileBtn : Control
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(Parent != null ? Parent.BackColor : Pal.Bg);
         bool on = Src.Checked;
         using (GraphicsPath gp = Pal.Round(new Rectangle(0, 0, Width - 1, Height - 1), 12))
@@ -444,7 +444,7 @@ class TileBtn : Control
             using (Font tf = new Font(Pal.Family, 10.5f, FontStyle.Bold))
             using (SolidBrush tb = new SolidBrush(Color.White))
                 g.DrawString(Title, tf, tb, new RectangleF(16, 14, Width - 32, 40), fmt);
-            using (Font stf = new Font(Pal.Family, 8.5f, FontStyle.Bold))
+            using (Font stf = new Font("Segoe UI", 8.5f, FontStyle.Bold))
             using (SolidBrush sb = new SolidBrush(on ? Pal.Green : Pal.Dim))
                 g.DrawString(on ? OnText : OffText, stf, sb, new RectangleF(16, Height - 28, Width - 32, 18), fmt);
         }

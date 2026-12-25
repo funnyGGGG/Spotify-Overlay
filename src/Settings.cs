@@ -271,8 +271,6 @@ class SettingsForm : Form
     // Jede Gruppe bekommt eine eigene runde Karte (etwas hellerer Hintergrund). Die Bedienelemente der Gruppe wandern hinein.
     void StyleCards(Panel p)
     {
-        foreach (Control lc in p.Controls)
-            if (lc is Label) lc.BackColor = Color.Transparent;   // zeigt den leuchtenden Seitenhintergrund
         List<Control> gs = new List<Control>();
         foreach (Control c in p.Controls)
             if (c.Tag != null && c.Tag.ToString() == "grp") gs.Add(c);
@@ -421,7 +419,7 @@ class SettingsForm : Form
         lSideVer = new Label();
         lSideVer.ForeColor = Color.FromArgb(120, 120, 140);
         lSideVer.BackColor = SIDE;
-        lSideVer.Font = new Font(Pal.Family, 8.5f);
+        lSideVer.Font = new Font("Segoe UI", 8.5f);
         lSideVer.Location = new Point(24, 36);
         lSideVer.Size = new Size(200, 18);
         top.Controls.Add(lSideVer);
@@ -429,7 +427,7 @@ class SettingsForm : Form
         lSearch = new Label();
         lSearch.ForeColor = Color.FromArgb(130, 130, 150);
         lSearch.BackColor = SIDE;
-        lSearch.Font = new Font(Pal.Family, 8.5f);
+        lSearch.Font = new Font("Segoe UI", 8.5f);
         lSearch.TextAlign = ContentAlignment.MiddleRight;
         lSearch.Size = new Size(110, 20);   // nur fuer den Hinweistext im Suchfeld
 
@@ -1129,7 +1127,7 @@ class SettingsForm : Form
         tourCard.Controls.Add(tourText);
 
         tourCount = new Label();
-        tourCount.Font = new Font(Pal.Family, 8.5f);
+        tourCount.Font = new Font("Segoe UI", 8.5f);
         tourCount.ForeColor = Pal.Dim;
         tourCount.BackColor = Pal.Card;
         tourCount.Location = new Point(18, 126);
