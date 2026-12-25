@@ -335,7 +335,7 @@ class SetupForm : Form
             dir = d;
             Work();
         };
-        lDisc = Lbl(pOpt, 0, 366, 196, 40, 7.5f, GREY, FontStyle.Regular);
+        lDisc = Lbl(pOpt, 0, 364, 196, 44, 8f, GREY, FontStyle.Regular);
         pOpt.Controls.Add(bCancel);
         pOpt.Controls.Add(bInstall);
     }
