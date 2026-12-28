@@ -258,6 +258,7 @@ static class Lang
         A("tile_bg", "Hide background", "Hintergrund ausblenden");
         A("tr_home_t", "Start page", "Startseite");
         A("tr_home_x", "Your overlay live, a big button to show or hide it and tiles for the most used switches.", "Dein Overlay live, ein großer Knopf zum Zeigen oder Verstecken und Kacheln für die wichtigsten Schalter.");
+        A("srch_for", "Results for {0}", "Ergebnisse für {0}");
         // neu in 1.18
         A("set_opacity", "Opacity (lower = more see-through)", "Deckkraft (niedriger = durchsichtiger)");
         A("set_size", "Size", "Größe");

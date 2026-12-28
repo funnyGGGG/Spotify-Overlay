@@ -33,6 +33,7 @@ class SettingsForm : Form
     List<Control> movedC = new List<Control>();
     List<Control> movedP = new List<Control>();
     List<Point> movedL = new List<Point>();
+    List<int> movedH = new List<int>();
     List<Control> searchTemp = new List<Control>();
     FlatBtn bReset;
     FlatBtn bTopGit, bTopDisc, bTopDon, bTopTour;
@@ -291,6 +292,7 @@ class SettingsForm : Form
             card.Location = new Point(22, top);
             card.Size = new Size(592, bottom - top);
             card.BackColor = CARD;
+            card.Tag = "card";   // so findet die Suche die ganzen Gruppen
             card.Region = new Region(CardPath(new Rectangle(0, 0, card.Width, card.Height), 12));
             p.Controls.Add(card);
             foreach (Control c in inside)
@@ -637,7 +639,33 @@ class SettingsForm : Form
         bar.Controls.Add(bSave);
     }
 
-    // Funktionen suchen: die passenden Einstellungen erscheinen direkt im Einstellungsfenster (nicht als Liste zum Anklicken)
+    // Ein paar Woerter, die dasselbe meinen: wer Transparenz sucht, will auch Deckkraft und Hintergrund sehen
+    static string[] SearchAliases(string q)
+    {
+        List<string> l = new List<string>();
+        l.Add(q);
+        if (q.StartsWith("transpar") || q.StartsWith("durchsicht") || q.StartsWith("deckkr") || q.StartsWith("opac"))
+        {
+            l.Add("transparen"); l.Add("deckkraft"); l.Add("opacity"); l.Add("hintergrund"); l.Add("background");
+        }
+        if (q.StartsWith("laut") || q.StartsWith("volum")) { l.Add("lautst"); l.Add("volume"); }
+        if (q.StartsWith("stream") || q.StartsWith("obs")) { l.Add("obs"); l.Add("stream"); }
+        return l.ToArray();
+    }
+
+    static bool CardMatches(Panel card, string[] qs)
+    {
+        foreach (string al in qs)
+        {
+            List<Control> hits = new List<Control>();
+            SearchCollect(card, al, hits);
+            if (hits.Count > 0) return true;
+        }
+        return false;
+    }
+
+    // Funktionen suchen: Passt etwas in einer Gruppe, erscheint die GANZE Gruppe direkt im Einstellungsfenster
+    // (bei "Transparenz" zum Beispiel alles aus der Gruppe Transparenz, auch die Deckkraft des Hintergrunds).
     void SearchNow()
     {
         if (searchBusy) return;
@@ -649,64 +677,71 @@ class SettingsForm : Form
             for (int k = 0; k < TABS; k++) pages[k].Visible = k == curTab;
             return;
         }
+        string[] qs = SearchAliases(q);
         for (int k = 0; k < TABS; k++) pages[k].Visible = false;
         pageSearch.Visible = true;
         pageSearch.BringToFront();
         pageSearch.AutoScrollPosition = new Point(0, 0);
-        int y = 16;
+
+        Label cap = new Label();
+        cap.Text = Lang.T("srch_for", tSearch.Text.Trim());
+        cap.ForeColor = DIM;
+        cap.BackColor = BG;
+        cap.Font = new Font("Segoe UI", 9.5f);
+        cap.Location = new Point(24, 14);
+        cap.Size = new Size(560, 22);
+        pageSearch.Controls.Add(cap);
+        searchTemp.Add(cap);
+
+        int y = 46;
         bool any = false;
         for (int k = 0; k < TABS; k++)
         {
-            List<Control> hits = new List<Control>();
-            SearchCollect(pages[k], q, hits);
-            List<Control> done = new List<Control>();
-            bool headed = false;
-            foreach (Control hit in hits)
+            bool tabHit = false;
+            foreach (string al in qs)
+                if (nav[k].Text.ToLower().Contains(al)) tabHit = true;
+            List<Panel> hits = new List<Panel>();
+            foreach (Control c in pages[k].Controls)
             {
-                if (done.Contains(hit)) continue;
-                Control par = hit.Parent;
-                int top = hit.Top, bottom = hit.Bottom;
-                List<Control> band = new List<Control>();
-                foreach (Control sib in par.Controls)
-                    if (sib.Bottom > top - 2 && sib.Top < bottom + 2 && !done.Contains(sib) && !(sib is Panel)) band.Add(sib);
-                if (band.Count == 0) continue;
-                int bandTop = int.MaxValue, bandBottom = 0;
-                foreach (Control bc in band)
+                Panel pc = c as Panel;
+                if (pc == null || pc.Tag == null || pc.Tag.ToString() != "card") continue;
+                if (tabHit || CardMatches(pc, qs)) hits.Add(pc);
+            }
+            if (hits.Count == 0) continue;
+            hits.Sort(delegate(Panel pa, Panel pb) { return pa.Top.CompareTo(pb.Top); });
+
+            Label head = new Label();
+            head.Text = nav[k].Text.ToUpper();
+            head.ForeColor = Color.White;
+            head.BackColor = BG;
+            head.Font = new Font(Pal.Family, 10.5f, FontStyle.Bold);
+            head.Location = new Point(24, y);
+            head.Size = new Size(560, 24);
+            pageSearch.Controls.Add(head);
+            searchTemp.Add(head);
+            y += 32;
+
+            foreach (Panel rc in hits)
+            {
+                int contentBottom = 0;
+                foreach (Control cc in rc.Controls)
+                    if (cc.Bottom > contentBottom) contentBottom = cc.Bottom;
+                int newH = Math.Min(rc.Height, contentBottom + 16);
+                movedC.Add(rc);
+                movedP.Add(pages[k]);
+                movedL.Add(rc.Location);
+                movedH.Add(rc.Height);
+                rc.Parent = pageSearch;
+                rc.Location = new Point(22, y);
+                if (newH != rc.Height)
                 {
-                    if (bc.Top < bandTop) bandTop = bc.Top;
-                    if (bc.Bottom > bandBottom) bandBottom = bc.Bottom;
+                    rc.Height = newH;
+                    rc.Region = new Region(CardPath(new Rectangle(0, 0, rc.Width, rc.Height), 12));
                 }
-                if (!headed)
-                {
-                    Label h = new Label();
-                    h.Text = nav[k].Text.ToUpper();
-                    h.ForeColor = GREEN;
-                    h.BackColor = BG;
-                    h.Font = new Font(Pal.Family, 9f, FontStyle.Bold);
-                    h.Location = new Point(36, y);
-                    h.Size = new Size(560, 20);
-                    pageSearch.Controls.Add(h);
-                    searchTemp.Add(h);
-                    y += 26;
-                    headed = true;
-                }
-                foreach (Control bc in band)
-                {
-                    movedC.Add(bc);
-                    movedP.Add(par);
-                    movedL.Add(bc.Location);
-                    done.Add(bc);
-                }
-                foreach (Control bc in band)
-                {
-                    int ny = y + (bc.Top - bandTop);
-                    bc.Parent = pageSearch;
-                    bc.Location = new Point(bc.Left, ny);
-                    if (bc is Label) bc.BackColor = BG;
-                }
-                y += (bandBottom - bandTop) + 12;
+                y += rc.Height + 14;
                 any = true;
             }
+            y += 6;
         }
         if (!any)
         {
@@ -714,8 +749,8 @@ class SettingsForm : Form
             none.Text = Lang.T("srch_none");
             none.ForeColor = DIM;
             none.BackColor = BG;
-            none.Font = new Font(Pal.Family, 10f);
-            none.Location = new Point(36, 20);
+            none.Font = new Font("Segoe UI", 10f);
+            none.Location = new Point(24, 46);
             none.Size = new Size(560, 24);
             pageSearch.Controls.Add(none);
             searchTemp.Add(none);
@@ -737,13 +772,20 @@ class SettingsForm : Form
     {
         for (int i = movedC.Count - 1; i >= 0; i--)
         {
-            movedC[i].Parent = movedP[i];
-            movedC[i].Location = movedL[i];
-            if (movedC[i] is Label) movedC[i].BackColor = movedP[i].BackColor;
+            Control c = movedC[i];
+            c.Parent = movedP[i];
+            c.Location = movedL[i];
+            if (i < movedH.Count && movedH[i] > 0)
+            {
+                c.Height = movedH[i];
+                Panel pc = c as Panel;
+                if (pc != null) pc.Region = new Region(CardPath(new Rectangle(0, 0, pc.Width, pc.Height), 12));
+            }
         }
         movedC.Clear();
         movedP.Clear();
         movedL.Clear();
+        movedH.Clear();
         foreach (Control t in searchTemp)
         {
             pageSearch.Controls.Remove(t);
