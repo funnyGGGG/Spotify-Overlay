@@ -1,6 +1,8 @@
 # Changelog / Änderungen
 
 ## 2.2
+- **EN:** Search now shows the whole group that matches, for example everything about transparency including the background opacity, with a title per page.
+- **DE:** Die Suche zeigt jetzt die ganze passende Gruppe, zum Beispiel bei Transparenz alles dazu inklusive Deckkraft des Hintergrunds, mit einem Titel pro Seite.
 - **EN:** New start page: your overlay live in big, a big button to show or hide it and tiles for the most used switches.
 - **DE:** Neue Startseite: dein Overlay live in groß, ein großer Knopf zum Zeigen oder Verstecken und Kacheln für die wichtigsten Schalter.
 - **EN:** Calmer, cleaner look: flat black and grey, one green accent, the launcher-style font Bahnschrift (Windows 10), grey group titles, bigger page titles and a quieter News column.
