@@ -415,7 +415,7 @@ class SettingsForm : Form
         title.ForeColor = Color.White;
         title.BackColor = SIDE;
         title.Location = new Point(22, 9);
-        title.Size = new Size(260, 26);
+        title.Size = new Size(210, 26);   // schmal genug, damit er das Suchfeld nicht verdeckt
         top.Controls.Add(title);
 
         lSideVer = new Label();
@@ -434,8 +434,8 @@ class SettingsForm : Form
         lSearch.Size = new Size(110, 20);   // nur fuer den Hinweistext im Suchfeld
 
         tSearch = new TextBox();
-        tSearch.Location = new Point(250, 18);
-        tSearch.Size = new Size(190, 28);
+        tSearch.Location = new Point(244, 18);
+        tSearch.Size = new Size(206, 28);
         tSearch.BackColor = FIELD;
         tSearch.ForeColor = Color.White;
         tSearch.BorderStyle = BorderStyle.FixedSingle;
@@ -446,31 +446,31 @@ class SettingsForm : Form
 
         bTopGit = new FlatBtn("GitHub", Pal.Card, Color.White);
         bTopGit.Outline = true;
-        bTopGit.Location = new Point(776, 15);
-        bTopGit.Size = new Size(100, 34);
+        bTopGit.Location = new Point(768, 15);
+        bTopGit.Size = new Size(94, 34);
         bTopGit.Click += delegate { Open(Contact.GitHub); };
         top.Controls.Add(bTopGit);
 
         bTopDisc = new FlatBtn("Discord", Pal.Card, Color.White);
         bTopDisc.Outline = true;
-        bTopDisc.Location = new Point(668, 15);
-        bTopDisc.Size = new Size(100, 34);
+        bTopDisc.Location = new Point(666, 15);
+        bTopDisc.Size = new Size(94, 34);
         bTopDisc.Click += delegate { Open(Contact.Discord); };
         bTopDisc.Visible = Contact.HasDiscord;
         top.Controls.Add(bTopDisc);
 
         bTopDon = new FlatBtn("", Pal.Card, Pal.Green);
         bTopDon.Outline = true;
-        bTopDon.Location = new Point(540, 15);
-        bTopDon.Size = new Size(120, 34);
+        bTopDon.Location = new Point(546, 15);
+        bTopDon.Size = new Size(112, 34);
         bTopDon.Click += delegate { ShowDonate(); };
         bTopDon.Visible = Contact.HasDonate;
         top.Controls.Add(bTopDon);
 
         bTopTour = new FlatBtn("", Pal.Card, Color.White);
         bTopTour.Outline = true;
-        bTopTour.Location = new Point(448, 15);
-        bTopTour.Size = new Size(84, 34);
+        bTopTour.Location = new Point(462, 15);
+        bTopTour.Size = new Size(76, 34);
         bTopTour.Click += delegate { StartTour("0.0"); };
         top.Controls.Add(bTopTour);
 
@@ -479,15 +479,15 @@ class SettingsForm : Form
         FlatBtn bMin = new FlatBtn(sym ? "\uE921" : "_", SIDE, Color.FromArgb(170, 170, 190));
         bMin.Plain = true;
         bMin.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font(Pal.Family, 10f, FontStyle.Bold);
-        bMin.Location = new Point(960 - 90, 14);
-        bMin.Size = new Size(38, 34);
+        bMin.Location = new Point(874, 14);
+        bMin.Size = new Size(36, 34);
         bMin.Click += delegate { WindowState = FormWindowState.Minimized; };
         top.Controls.Add(bMin);
         FlatBtn bClose = new FlatBtn(sym ? "\uE8BB" : "X", SIDE, Color.FromArgb(170, 170, 190));
         bClose.Plain = true;
         bClose.Font = sym ? new Font("Segoe MDL2 Assets", 9f) : new Font(Pal.Family, 10f, FontStyle.Bold);
-        bClose.Location = new Point(960 - 48, 14);
-        bClose.Size = new Size(38, 34);
+        bClose.Location = new Point(914, 14);
+        bClose.Size = new Size(36, 34);
         bClose.Click += delegate { Close(); };
         top.Controls.Add(bClose);
 
